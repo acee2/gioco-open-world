@@ -11,7 +11,7 @@ La storia segue Orsino verso nord. Ogni regione ha un villaggio, un attrezzo nuo
 ### Regione I · Brumafonda ✅ (versione 0.1)
 Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano della Nebbia**. Tema: imparare il mestiere del cartografo.
 
-### Regione II · Montagne di Cenere
+### Regione II · Montagne di Cenere ✅ (versione 0.4)
 - **Ambiente**: vulcani spenti, neve grigia, colate di lava raffreddata, ponti di corda, vento forte che spinge il giocatore.
 - **Villaggio**: Rifugio dei Minatori, scavato nella roccia.
 - **Meccanica nuova**: **freddo**. Lontano dai falò la stamina cala; servono zuppe calde e un mantello foderato.
@@ -143,7 +143,7 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 | 2 ✅ | Vibrazione, acqua animata, luci notturne, particelle | Fatto nella v0.2 |
 | 3 ✅ | Viaggio rapido, segnaposti, bussola (manca lo zoom della mappa) | Fatto nella v0.2 |
 | 4 ✅ | Regioni in file di dati + editor + test della mappa | Fatto nella v0.3 |
-| 5 | Regione II · Montagne di Cenere | Nuovo contenuto |
+| 5 ✅ | Regione II · Montagne di Cenere | Fatto nella v0.4 |
 | 6 | Attacco caricato, nuove armi, stati | Combattimento più profondo |
 | 7 | Regione III · Costa dei Naufragi | |
 | 8 | Alchimia, potenziamenti, abilità | Progressione a lungo termine |

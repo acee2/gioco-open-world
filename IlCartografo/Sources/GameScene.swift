@@ -334,7 +334,7 @@ final class GameScene: SKScene, ModalHost {
 
     private func isSolidObject(_ o: WorldObject) -> Bool {
         switch o.kind {
-        case .npc, .stele, .chest, .campfire, .viewpoint, .sign, .lever, .cart, .snowPile: return true
+        case .npc, .stele, .chest, .campfire, .viewpoint, .sign, .lever, .snowPile: return true
         default: return false
         }
     }

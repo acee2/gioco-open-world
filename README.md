@@ -19,6 +19,25 @@ Tutta la grafica, la musica e il mondo sono generati nel codice: nessun file di 
 - **Difficoltà** Facile / Normale / Difficile, modificabile anche durante la partita.
 - **Italiano e inglese**, controlli con **joystick virtuale** e **tocco per muoverti** (attivabili nelle impostazioni).
 
+## Novità della versione 0.4: Regione II · Montagne di Cenere
+
+Dopo aver sconfitto il Guardiano della Nebbia, attraversa la nebbia a nord del Passo: arrivi nelle **Montagne di Cenere**. Puoi tornare a Brumafonda dal sentiero a sud.
+
+- **Freddo**: nelle zone fredde perdi calore (barra con il fiocco). Ti scaldi a falò, lava e nel Rifugio, oppure con la **zuppa calda**. Il **mantello foderato** dimezza il freddo. A calore zero la stamina non si ricarica e perdi vita.
+- **Vento**: sulla Vetta e nella Gola le raffiche ti spingono. Lo scudo alzato aiuta a resistere.
+- **Rampino**: guarda un palo con l'anello oltre un crepaccio e premi Rampino. Funziona anche in un punto segreto di Brumafonda.
+- **Miniera Spenta**: leve che aprono cancelli e carrelli che corrono sui binari sospesi.
+- **Nuovi nemici**:
+  - golem di cenere corazzati, che si colpiscono meglio con la forza;
+  - salamandre che lasciano fuoco;
+  - corvi in stormo che volteggiano e picchiano;
+  - minatori posseduti.
+- **Boss**: la Fornace Dormiente. È rovente: prendi la neve dai mucchi dell'arena, lanciagliela e colpiscila mentre è raffreddata.
+- **Personaggi**: Capo Ferruccio, Greta la cuoca (zuppe e mantello), Anselmo il funaio (rampino), Teo (cristalli di brina).
+- **Altro**:
+  - la Lama di Brace (danno 4) e nuove pagine del diario di Orsino;
+  - 3 Pietre di Cenere e 9 scrigni.
+
 ## Novità della versione 0.2
 
 - **Vibrazione** su colpi, danni, parate, monete, scrigni e boss (si spegne nelle impostazioni).
