@@ -106,9 +106,9 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 5. Missioni secondarie con storie proprie, anche senza legame con la trama.
 
 ### Sistemi di gioco
-1. **Raccolta e alchimia**: erbe e minerali per creare pozioni.
-2. **Potenziamenti**: borsa più grande, lanterna più luminosa, faretra, stivali.
-3. **Albero delle abilità** del cartografo (esploratore, guerriero, studioso).
+1. ✅ **Raccolta e alchimia**: erbe e minerali per creare pozioni (v0.7).
+2. ✅ **Potenziamenti**: borsa, lanterna d'ambra, faretra, stivali (v0.7).
+3. ✅ **Albero delle abilità**: esploratore, guerriero, studioso (v0.7).
 4. **Più slot di salvataggio** e salvataggio su **iCloud**.
 5. **Obiettivi Game Center** e classifiche.
 6. Impostazioni avanzate: volume separato di musica ed effetti, testo più grande, modalità per daltonici.
@@ -146,7 +146,7 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 | 5 ✅ | Regione II · Montagne di Cenere | Fatto nella v0.4 |
 | 6 ✅ | Attacco caricato, nuove armi, stati, élite, bestiario | Fatto nella v0.5 |
 | 7 ✅ | Regione III · Costa dei Naufragi | Fatto nella v0.6 |
-| 8 | Alchimia, potenziamenti, abilità | Progressione a lungo termine |
+| 8 ✅ | Alchimia, potenziamenti, abilità | Fatto nella v0.7 |
 | 9 | Regioni IV e V | |
 | 10 | Regione VI, finali, post-game | Chiusura della storia |
 | 11 | Musica per regione, rifinitura, App Store | Pubblicazione |

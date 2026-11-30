@@ -19,6 +19,26 @@ Tutta la grafica, la musica e il mondo sono generati nel codice: nessun file di 
 - **Difficoltà** Facile / Normale / Difficile, modificabile anche durante la partita.
 - **Italiano e inglese**, controlli con **joystick virtuale** e **tocco per muoverti** (attivabili nelle impostazioni).
 
+## Novità della versione 0.7: alchimia, potenziamenti, abilità
+
+- **Raccolta**: su ogni mappa crescono erbe e minerali (premi Raccogli):
+  - erba rossa e fungo blu a Brumafonda;
+  - muschio di brace e fiore di brina sulle Montagne;
+  - alga salata e perle sulla Costa.
+
+  Ricrescono quando riposi a un falò.
+- **Laboratorio** (menu di pausa):
+  - scheda **Pozioni**: crei cura, forza, rapidità, zuppa calda ed egida;
+  - scheda **Potenziamenti**: costruisci con monete e ingredienti la faretra (60 frecce), la lanterna d'ambra (luce più ampia), la borsa (9 pozioni per tipo) e gli stivali (+12% velocità, schivata più economica).
+
+  Senza borsa puoi portare 5 pozioni per tipo e 30 frecce.
+- **Abilità**: ogni rilievo completato vale 1 punto. Tre rami da tre livelli (costo 1, 2, 3 punti):
+  - **Esploratore**: passo leggero, occhio del cartografo (mappa scoperta più in largo), respiro profondo (più aria, meno freddo);
+  - **Guerriero**: vigore (stamina), colpo pesante (caricato ×2,5), ultimo baluardo (danno doppio con 1 cuore);
+  - **Studioso**: erborista (raccolta doppia), alchimista (pozioni doppie), mente lucida (stati dimezzati, niente confusione).
+
+  Con 15 rilievi in tutto non puoi prendere tutte le abilità: devi scegliere.
+
 ## Novità della versione 0.6: Regione III · Costa dei Naufragi
 
 Dopo la Fornace, prendi il passaggio a nord dell'arena: arrivi sulla **Costa dei Naufragi**. Il sentiero a sud riporta alle Montagne di Cenere.
