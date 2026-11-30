@@ -24,23 +24,33 @@ jobs:
         run: xcodegen generate
 
       - name: Build (unsigned)
+        shell: bash
         run: |
+          set +e
           xcodebuild -project IlCartografo.xcodeproj \
             -target IlCartografo \
             -configuration Release \
             -sdk iphoneos \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            -quiet build 2>&1 | tee build.log
+            build > build.log 2>&1
+          code=$?
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | tail -80
+          exit $code
 
       - name: Show compiler errors
-        if: failure()
+        if: always()
+        shell: bash
         run: |
-          grep -E "error:" build.log | sort -u | head -45 | while IFS= read -r line; do
-            echo "::error::${line#*IlCartografo/}"
+          grep -E "error:" build.log | sed -E 's#^.*/IlCartografo/Sources/##' | sort -u | head -45 | while IFS= read -r line; do
+            echo "::error::$line"
           done || true
 
       - name: Package IPA
+        shell: bash
         run: |
+          set -eo pipefail
+          test -f build/Release-iphoneos/IlCartografo.app/IlCartografo || { echo "::error::Eseguibile mancante nell'app"; exit 1; }
+          codesign --force --sign - --timestamp=none build/Release-iphoneos/IlCartografo.app
           mkdir -p Payload
           cp -R build/Release-iphoneos/IlCartografo.app Payload/
           zip -qry IlCartografo.ipa Payload
