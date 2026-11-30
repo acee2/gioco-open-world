@@ -31,7 +31,10 @@ jobs:
 
       - name: Show compiler errors
         if: failure()
-        run: grep -E "error:" build.log | head -80 || true
+        run: |
+          grep -E "error:" build.log | sort -u | head -45 | while IFS= read -r line; do
+            echo "::error::${line#*IlCartografo/}"
+          done || true
 
       - name: Package IPA
         run: |
