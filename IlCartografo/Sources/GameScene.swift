@@ -54,6 +54,27 @@ final class GameScene: SKScene, ModalHost {
     var darkFrame = 0
     var dustT = 0.0
 
+    // Regione II
+    var hazards: [(node: SKSpriteNode, pos: CGPoint, life: Double)] = []
+    var warmth: CGFloat = 100
+    var freezeT = 0.0
+    var soupT = 0.0
+    var coldMsg = false
+    var gustT = 6.0
+    var gustLeft = 0.0
+    var windVec = CGPoint.zero
+    var carryingSnow = false
+    var snowPileTimers: [Int: Double] = [:]
+    var ride: [CGPoint] = []
+    var rideSpeed: CGFloat = 0
+    var rideNode: SKNode?
+    var hookRope: SKShapeNode?
+    var hookPost = CGPoint.zero
+    var hookLanding: CGPoint?
+    var transitioning = false
+    var lavaMsgT = 0.0
+    var snowEmitter: SKEmitterNode?
+
     init(size: CGSize, save: SaveData, isNew: Bool) {
         self.save = save
         self.isNew = isNew
@@ -111,6 +132,9 @@ final class GameScene: SKScene, ModalHost {
         Sound.shared.playMusic(Content.isCave(lastTile.x, lastTile.y) ? "cave" : "ambient")
         if isNew {
             intro()
+        } else if Content.regionId == "region2" && !save.has("r2_arrived") {
+            hud.showToast(currentRegion, sub: Region.current.displayName)
+            introRegion2()
         } else {
             hud.showToast(currentRegion, sub: L.t("Bentornato, apprendista", "Welcome back, apprentice"))
         }
@@ -190,7 +214,7 @@ final class GameScene: SKScene, ModalHost {
             objects.append(o)
         }
         for n in Content.npcs {
-            let o = WorldObject(kind: .npc(n), tile: XY(x: n.x, y: n.y), tex: Art.npc[n.id])
+            let o = WorldObject(kind: .npc(n), tile: XY(x: n.x, y: n.y), tex: Art.npcTex(n))
             if n.small { o.node.setScale(0.82) }
             o.range = 26
             o.node.run(.repeatForever(.sequence([.wait(forDuration: Double(n.x % 5) * 0.3 + 1), .moveBy(x: 0, y: 1, duration: 0.25), .moveBy(x: 0, y: -1, duration: 0.25)])))
@@ -199,20 +223,39 @@ final class GameScene: SKScene, ModalHost {
         for s in Content.signs {
             objects.append(WorldObject(kind: .sign(s), tile: XY(x: s.x, y: s.y), tex: Art.sign))
         }
-        if !save.has("item_page1") {
-            let o = WorldObject(kind: .note, tile: Content.note, tex: Art.note)
+        for n in Content.notes where !save.has(n.id) {
+            let o = WorldObject(kind: .note(n), tile: XY(x: n.x, y: n.y), tex: Art.note)
             o.node.run(.repeatForever(.sequence([.fadeAlpha(to: 0.6, duration: 0.8), .fadeAlpha(to: 1, duration: 0.8)])))
             objects.append(o)
         }
-        if !save.has("cat_found") {
+        if Content.regionId == "region1" && !save.has("cat_found") {
             objects.append(WorldObject(kind: .cat, tile: Content.cat, tex: Art.cat))
         }
-        let gate = WorldObject(kind: .gate, tile: Content.gate, tex: nil)
-        gate.range = 26
-        objects.append(gate)
-        let exit = WorldObject(kind: .exit, tile: Content.exitTile, tex: nil)
-        exit.range = 22
-        objects.append(exit)
+        if !Content.gateTiles.isEmpty {
+            let gate = WorldObject(kind: .gate, tile: Content.gate, tex: nil)
+            gate.range = 26
+            objects.append(gate)
+        }
+        for e in Content.exits {
+            let o = WorldObject(kind: .exit(e), tile: XY(x: e.x, y: e.y), tex: nil)
+            o.range = 22
+            objects.append(o)
+        }
+        for l in Content.levers {
+            objects.append(WorldObject(kind: .lever(l), tile: XY(x: l.x, y: l.y), tex: Art.lever[save.has(l.id) ? 1 : 0]))
+        }
+        for c in Content.carts {
+            for (i, p) in [c.a, c.b].enumerated() {
+                let o = WorldObject(kind: .cart(c, i), tile: p, tex: Art.cart)
+                o.range = 26
+                objects.append(o)
+            }
+        }
+        if Content.bossDef?.kind == "furnace" && !save.has(Content.bossFlag) {
+            for (i, p) in Content.snowPiles.enumerated() {
+                objects.append(WorldObject(kind: .snowPile(i), tile: p, tex: Art.snowPile))
+            }
+        }
         for o in objects { worldNode.addChild(o.node) }
     }
 
@@ -230,8 +273,9 @@ final class GameScene: SKScene, ModalHost {
     }
 
     private func setupBoss() {
-        guard !save.has("boss_defeated") else { return }
-        let b = Boss(at: WorldMap.center(Content.bossCenter.x, Content.bossCenter.y + 3), diff: save.diff)
+        guard let bd = Content.bossDef, !save.has(bd.flag) else { return }
+        let off = bd.kind == "furnace" ? 0 : 3
+        let b = Boss(at: WorldMap.center(bd.center.x, bd.center.y + off), diff: save.diff, kind: bd.kind)
         boss = b
         worldNode.addChild(b.node)
     }
@@ -264,7 +308,7 @@ final class GameScene: SKScene, ModalHost {
 
     private func flyBlocked(_ t: Tile) -> Bool {
         switch t {
-        case .caveWall, .houseWall, .roof, .door, .ruinsWall, .cliff, .ropeAnchor, .mistWall, .bossGate, .caveEntrance, .rock: return true
+        case .caveWall, .houseWall, .roof, .door, .ruinsWall, .cliff, .ropeAnchor, .mistWall, .bossGate, .caveEntrance, .rock, .mineWall, .mineGate: return true
         default: return false
         }
     }
@@ -290,7 +334,7 @@ final class GameScene: SKScene, ModalHost {
 
     private func isSolidObject(_ o: WorldObject) -> Bool {
         switch o.kind {
-        case .npc, .stele, .chest, .campfire, .viewpoint, .sign: return true
+        case .npc, .stele, .chest, .campfire, .viewpoint, .sign, .lever, .cart, .snowPile: return true
         default: return false
         }
     }
@@ -351,8 +395,23 @@ final class GameScene: SKScene, ModalHost {
         save.dayTime = (save.dayTime + dt / 480).truncatingRemainder(dividingBy: 1)
         attackCD -= dt; bowCD -= dt; invuln -= dt; dodgeCD -= dt; blockedMsgT -= dt
         strengthT = max(0, strengthT - dt); speedT = max(0, speedT - dt); wardT = max(0, wardT - dt)
-        stamina = min(100, stamina + CGFloat(24 * dt))
+        stamina = min(100, stamina + CGFloat(24 * dt) * (warmth > 0 ? 1 : 0.15))
         shake = max(0, shake - dt)
+        soupT = max(0, soupT - dt)
+        lavaMsgT -= dt
+        for k in Array(snowPileTimers.keys) { snowPileTimers[k] = (snowPileTimers[k] ?? 0) - dt }
+
+        if !ride.isEmpty {
+            updateRide(dt)
+            updateEnemies(dt)
+            updateProjectiles(dt)
+            updateCamera(dt)
+            updateAtmosphere(dt)
+            updateHUD()
+            return
+        }
+        updateCold(dt)
+        updateHazards(dt)
 
         updatePlayer(dt)
         updateEnemies(dt)
@@ -408,7 +467,12 @@ final class GameScene: SKScene, ModalHost {
             delta = delta + playerKB * CGFloat(dt)
             playerKB = playerKB * CGFloat(max(0, 1 - 9 * dt))
         }
+        delta = delta + windPush(dt, shielding: shielding)
         let blocked = moveBox(&player.pos, delta, half: CGSize(width: 5, height: 4), player: true, flying: false)
+        if map.get(WorldMap.tileOf(player.pos).x, WorldMap.tileOf(player.pos).y) == .lava && dodgeTime <= 0 {
+            if lavaMsgT <= 0 { hud.showMessage(L.t("Scotta! Stai lontano dalla lava.", "Hot! Stay off the lava."), duration: 1.5); lavaMsgT = 3 }
+            hurtPlayer(enemyDamage(1), from: player.pos + player.facing.vec * 8)
+        }
         if blocked && mv.length > 0.05 {
             blockedHint(dir: mv)
             if !path.isEmpty {
@@ -434,9 +498,7 @@ final class GameScene: SKScene, ModalHost {
                     Sound.shared.playMusic(Content.isCave(nt.x, nt.y) ? "cave" : "ambient")
                 }
             }
-            if nt == Content.exitTile && save.has("boss_defeated") {
-                if let o = objects.first(where: { if case .exit = $0.kind { return true }; return false }) { interact(o) }
-            }
+            if let ex = Content.exits.first(where: { $0.x == nt.x && $0.y == nt.y }) { useExit(ex) }
         }
 
         if let o = pendingObject, o.pos.distance(to: player.pos) < o.range {
@@ -461,8 +523,16 @@ final class GameScene: SKScene, ModalHost {
         case .caveEntrance where !save.has("item_lantern"):
             msg = L.t("È troppo buio per entrare. Ti serve una lanterna.", "It's too dark to enter. You need a lantern.")
         case .bossGate:
-            msg = save.has("item_seal") ? L.t("Il sigillo vibra. Avvicinati al cancello e premi Usa.", "The seal hums. Step up to the gate and press Use.")
+            msg = save.has(Content.gateItem) ? L.t("\(itemName(Content.gateItem)) vibra. Avvicinati al cancello e premi Usa.", "\(itemName(Content.gateItem)) hums. Step up to the gate and press Use.")
                 : L.t("Un cancello sigillato da rune antiche.", "A gate sealed by ancient runes.")
+        case .chasm where !save.has("item_hook"):
+            msg = L.t("Un crepaccio. Con un rampino e un palo dall'altra parte potresti attraversarlo.", "A crevasse. With a hook and a post on the other side you could cross it.")
+        case .chasm:
+            msg = L.t("Guarda verso un palo con l'anello dall'altra parte e premi Rampino.", "Face a post with a ring on the other side and press Hook.")
+        case .mineGate:
+            msg = L.t("Un cancello della miniera. Da qualche parte ci sarà una leva.", "A mine gate. There must be a lever somewhere.")
+        case .rail:
+            msg = L.t("Binari sospesi nel vuoto: serve un carrello.", "Tracks hanging over the void: you need a cart.")
         case .mistWall:
             msg = L.t("Una nebbia solida. Qualcosa la tiene in vita…", "Solid mist. Something keeps it alive…")
         default: break
@@ -502,7 +572,7 @@ final class GameScene: SKScene, ModalHost {
         guard !dying else { return }
         switch b {
         case .attack:
-            if let o = nearObject { interact(o) } else { doAttack() }
+            if let o = nearObject { interact(o) } else if carryingSnow { throwSnowball() } else if let h = hookLanding { useHook(to: h) } else { doAttack() }
         case .dodge: doDodge()
         case .bow: shootArrow()
         case .potion: usePotion()
@@ -598,7 +668,7 @@ final class GameScene: SKScene, ModalHost {
         s.setScale(0.9)
         worldNode.addChild(s)
         s.run(.sequence([.group([.fadeOut(withDuration: 0.18), .scale(to: 1.15, duration: 0.18)]), .removeFromParent()]))
-        let dmg = [1, 2, 3][max(0, min(2, save.swordLevel))] * (strengthT > 0 ? 2 : 1)
+        let dmg = [1, 2, 3, 4][max(0, min(3, save.swordLevel))] * (strengthT > 0 ? 2 : 1)
         for e in enemies where !e.dead {
             if (e.pos + CGPoint(x: 0, y: 4)).distance(to: center) < 17 { damageEnemy(e, dmg, from: player.pos) }
         }
@@ -654,6 +724,9 @@ final class GameScene: SKScene, ModalHost {
         case .strength: strengthT = 30
         case .speed: speedT = 30
         case .ward: wardT = 8
+        case .soup:
+            warmth = 100
+            soupT = 90
         }
         save.addPotion(k, -1)
         Sound.shared.play("drink")
@@ -699,6 +772,11 @@ final class GameScene: SKScene, ModalHost {
     }
 
     func damageEnemy(_ e: Enemy, _ dmg: Int, from src: CGPoint) {
+        var dmg = dmg
+        if e.kind.armored && strengthT <= 0 {
+            dmg = max(1, dmg / 2)
+            spark(at: e.pos + CGPoint(x: 0, y: 8), color: SKColor(red: 1, green: 0.6, blue: 0.3, alpha: 1))
+        }
         e.hp -= dmg
         e.flash = 0.15
         e.kb = (e.pos - src).normalized * 190
@@ -807,23 +885,61 @@ final class GameScene: SKScene, ModalHost {
                     if cycle < 0.45 { move = toP.normalized * spd * 1.3 }
                     e.state = 1
                 } else { e.state = 0; wander() }
-            case .wolf:
+            case .wolf, .miner, .crow:
+                // carica: prepara (2), scatta (3), poi recupera
+                let range: CGFloat = e.kind == .wolf ? 66 : (e.kind == .miner ? 40 : 110)
+                let windup = e.kind == .wolf ? 0.45 : (e.kind == .miner ? 0.5 : 0.3)
+                let mul: CGFloat = e.kind == .wolf ? 3.6 : (e.kind == .miner ? 3.0 : 3.2)
+                let dashT = e.kind == .crow ? 0.45 : (e.kind == .miner ? 0.3 : 0.4)
+                let rest = e.kind == .wolf ? 1.6 : (e.kind == .miner ? 1.4 : 2.2)
                 if e.state == 2 {
-                    if e.timer <= 0 { e.state = 3; e.timer = 0.4 }
+                    if e.timer <= 0 { e.state = 3; e.timer = dashT }
                 } else if e.state == 3 {
-                    move = e.dir * (spd * 3.6)
-                    if e.timer <= 0 { e.state = 1; e.cooldown = 1.6 }
+                    move = e.dir * (spd * mul)
+                    if e.timer <= 0 { e.state = 1; e.cooldown = rest }
                 } else if sees {
                     e.state = 1
-                    if dist < 66 && e.cooldown <= 0 {
+                    if dist < range && e.cooldown <= 0 {
                         e.state = 2
-                        e.timer = 0.45 / diff.enemySpeed
+                        e.timer = windup / diff.enemySpeed
+                        e.dir = toP.normalized
+                    } else if e.kind == .crow {
+                        // volteggia attorno al giocatore
+                        let perp = CGPoint(x: -toP.y, y: toP.x).normalized
+                        move = (perp + toP.normalized * ((dist - 60) / 60)) * spd
                         e.dir = toP.normalized
                     } else {
                         move = toP.normalized * spd
                         e.dir = toP.normalized
                     }
                 } else { e.state = 0; wander() }
+            case .golem:
+                if e.state == 2 {
+                    if e.timer <= 0 {
+                        e.state = 1
+                        e.cooldown = 2.2 / diff.enemySpeed
+                        golemSlam(e)
+                    }
+                } else if sees {
+                    e.state = 1
+                    if dist < 30 && e.cooldown <= 0 {
+                        e.state = 2
+                        e.timer = 0.7 / diff.enemySpeed
+                    } else {
+                        move = toP.normalized * spd
+                        e.dir = toP.normalized
+                    }
+                } else { e.state = 0; wander() }
+            case .salamander:
+                if sees {
+                    let perp = CGPoint(x: -toP.y, y: toP.x).normalized
+                    move = (toP.normalized + perp * CGFloat(sin(e.anim * 4 + e.phase)) * 0.7) * spd
+                    e.dir = move.normalized
+                    if e.cooldown <= 0 {
+                        e.cooldown = 1.3
+                        spawnFire(at: e.pos, life: 3.2)
+                    }
+                } else { wander() }
             case .bat:
                 if sees {
                     let perp = CGPoint(x: -toP.y, y: toP.x).normalized
@@ -898,17 +1014,19 @@ final class GameScene: SKScene, ModalHost {
             p.node.position = p.pos
             let tp = WorldMap.tileOf(p.pos)
             let t = map.get(tp.x, tp.y)
-            if t.solid && t != .tree && t != .deadTree && t != .rock && t != .fence { p.life = 0 }
+            if t.solid && ![.tree, .deadTree, .rock, .fence, .chasm, .rail, .snowTree].contains(t) { p.life = 0 }
             if p.fromPlayer {
                 for e in enemies where !e.dead && (e.pos + CGPoint(x: 0, y: 6)).distance(to: p.pos) < 10 {
                     damageEnemy(e, p.damage, from: p.pos - p.vel.normalized * 10)
                     p.life = 0
                     break
                 }
-                if p.life > 0, let b = boss, b.active, !b.dead, (b.pos + CGPoint(x: 0, y: 14)).distance(to: p.pos) < 18 {
-                    damageBoss(p.damage, from: p.pos - p.vel.normalized * 10)
+                let reach: CGFloat = (boss?.isFurnace ?? false) ? 28 : 18
+                if p.life > 0, let b = boss, b.active, !b.dead, (b.pos + CGPoint(x: 0, y: b.isFurnace ? 24 : 14)).distance(to: p.pos) < reach {
+                    if p.isSnow { coolBoss(b) } else { damageBoss(p.damage, from: p.pos - p.vel.normalized * 10) }
                     p.life = 0
                 }
+                if p.life <= 0 && p.isSnow { puff(at: p.pos) }
             } else if (player.pos + CGPoint(x: 0, y: 6)).distance(to: p.pos) < 9 {
                 hurtPlayer(p.damage, from: p.pos - p.vel.normalized * 10)
                 p.life = 0
@@ -947,8 +1065,12 @@ final class GameScene: SKScene, ModalHost {
         guard let b = boss, !b.dead else { return }
         let center = WorldMap.center(Content.bossCenter.x, Content.bossCenter.y)
         if !b.active {
-            if save.has("gate_open") && player.pos.distance(to: center) < 5.5 * CGFloat(TS) { startBoss() }
+            if save.has(Content.gateFlag) && player.pos.distance(to: center) < 5.5 * CGFloat(TS) { startBoss() }
             b.refresh(dt: dt)
+            return
+        }
+        if b.isFurnace {
+            updateFurnace(b, dt, center: center)
             return
         }
         let phase = b.phaseLevel
@@ -1006,7 +1128,11 @@ final class GameScene: SKScene, ModalHost {
         Sound.shared.playMusic("boss")
         Haptics.heavy()
         shake = 0.5
-        hud.showToast(L.t("Il Guardiano della Nebbia", "The Mist Warden"), sub: L.t("Custode del Passo", "Keeper of the Pass"))
+        if b.isFurnace {
+            hud.showToast(L.t("La Fornace Dormiente", "The Sleeping Furnace"), sub: L.t("Raffreddala con la neve!", "Cool it down with snow!"))
+        } else {
+            hud.showToast(L.t("Il Guardiano della Nebbia", "The Mist Warden"), sub: L.t("Custode del Passo", "Keeper of the Pass"))
+        }
     }
 
     private func resetBoss() {
@@ -1020,11 +1146,12 @@ final class GameScene: SKScene, ModalHost {
         b.node.alpha = 1
         for e in enemies where e.temporary { e.dead = true; e.node.removeFromParent() }
         hud.setBoss(name: nil, fraction: 0)
-        if save.has("gate_open") { setGate(open: true) }
+        if save.has(Content.gateFlag) { setGate(open: true) }
+        carryingSnow = false
     }
 
     func setGate(open: Bool) {
-        for g in Content.gateTiles { map.set(g.x, g.y, open ? .stoneFloor : .bossGate) }
+        for g in Content.gateTiles { map.set(g.x, g.y, open ? map.floorAround : .bossGate) }
         refreshTiles(Content.gateTiles)
         Sound.shared.play("gate", volume: 0.5)
     }
@@ -1070,6 +1197,15 @@ final class GameScene: SKScene, ModalHost {
 
     func damageBoss(_ dmg: Int, from src: CGPoint) {
         guard let b = boss, !b.dead else { return }
+        if b.isFurnace && b.cooled <= 0 {
+            Sound.shared.play("block", volume: 0.5)
+            spark(at: b.pos + CGPoint(x: 0, y: 24), color: SKColor(red: 1, green: 0.6, blue: 0.2, alpha: 1))
+            if b.hotMsgT <= 0 {
+                b.hotMsgT = 4
+                hud.showMessage(L.t("È rovente! Prendi la neve dai mucchi e lanciagliela.", "It's red-hot! Grab snow from the piles and throw it."))
+            }
+            return
+        }
         b.hp -= dmg
         b.flash = 0.15
         b.kb = (b.pos - src).normalized * 60
@@ -1090,16 +1226,21 @@ final class GameScene: SKScene, ModalHost {
         shake = 0.8
         Haptics.success()
         b.node.run(.sequence([.group([.fadeOut(withDuration: 1.6), .scale(to: 1.4, duration: 1.6)]), .removeFromParent()]))
-        save.set("boss_defeated")
-        save.set("item_page2")
+        save.set(Content.bossFlag)
+        save.set(b.isFurnace ? "item_page4" : "item_page2")
+        carryingSnow = false
+        for o in objects { if case .snowPile = o.kind { o.node.run(.sequence([.fadeOut(withDuration: 0.6), .removeFromParent()])) } }
         for i in 0..<12 { drop(.coin(5), at: b.pos + CGPoint(x: CGFloat(i % 4) * 8 - 12, y: CGFloat(i / 4) * 8)) }
         save.maxHP += 2
         save.hp = save.maxHP
         setGate(open: true)
-        for m in Content.mistTiles { map.set(m.x, m.y, .stoneFloor) }
+        for m in Content.mistTiles { map.set(m.x, m.y, map.floorAround) }
         refreshTiles(Content.mistTiles)
         storeSave()
-        run(.sequence([.wait(forDuration: 1.8), .run { [weak self] in self?.bossEpilogue() }]))
+        let furnace = b.isFurnace
+        run(.sequence([.wait(forDuration: 1.8), .run { [weak self] in
+            if furnace { self?.furnaceEpilogue() } else { self?.bossEpilogue() }
+        }]))
     }
 
     // MARK: - Interazione
@@ -1108,8 +1249,10 @@ final class GameScene: SKScene, ModalHost {
         switch o.kind {
         case .chest(let c): return !save.has("chest_" + c.id)
         case .gate: return map.get(Content.gate.x, Content.gate.y) == .bossGate && !(boss?.active ?? false) && player.pos.y < o.pos.y
-        case .exit: return save.has("boss_defeated")
+        case .exit: return true
         case .note, .cat: return o.node.parent != nil
+        case .lever(let l): return !save.has(l.id)
+        case .snowPile(let i): return !carryingSnow && (snowPileTimers[i] ?? 0) <= 0 && o.node.parent != nil
         default: return true
         }
     }
@@ -1129,6 +1272,7 @@ final class GameScene: SKScene, ModalHost {
             if d < o.range && d < bd { bd = d; best = o }
         }
         nearObject = best
+        hookLanding = best == nil ? computeHookLanding() : nil
     }
 
     // MARK: - Camera e atmosfera
@@ -1160,6 +1304,12 @@ final class GameScene: SKScene, ModalHost {
         if strengthT > 0 { buffs.append(L.t("Forza", "Strength") + " \(Int(strengthT))s") }
         if speedT > 0 { buffs.append(L.t("Rapidità", "Swiftness") + " \(Int(speedT))s") }
         if wardT > 0 { buffs.append(L.t("Egida", "Aegis") + " \(Int(wardT))s") }
+        if soupT > 0 { buffs.append(L.t("Zuppa", "Soup") + " \(Int(soupT))s") }
+        var action = nearObject?.actionName
+        if action == nil && carryingSnow { action = L.t("Lancia", "Throw") }
+        if action == nil && hookLanding != nil { action = L.t("Rampino", "Hook") }
+        let showWarmth = warmth < 99.5 || (Content.area(lastTile.x, lastTile.y)?.isCold ?? false)
+        hud.setWarmth(showWarmth ? warmth : nil, carryingSnow: carryingSnow)
         if let goal = objectiveTarget() {
             let d = WorldMap.center(goal.x, goal.y) - player.pos
             hud.setCompass(angle: d.length > 80 ? atan2(d.y, d.x) : nil, distance: Int(d.length / CGFloat(TS)))
@@ -1169,7 +1319,7 @@ final class GameScene: SKScene, ModalHost {
         hud.update(hp: max(0, save.hp), maxHP: save.maxHP, coins: save.coins, arrows: save.arrows,
                    hasBow: save.has("item_bow"), hasShield: save.has("item_shield"), stamina: stamina,
                    potion: any ? pk : nil, potionN: pk.map { save.potionCount($0) } ?? 0,
-                   action: nearObject?.actionName, buffs: buffs.joined(separator: "  "))
+                   action: action, buffs: buffs.joined(separator: "  "))
     }
 
     // MARK: - Effetti
@@ -1209,7 +1359,8 @@ final class GameScene: SKScene, ModalHost {
     }
 
     func storeSave() {
-        guard player != nil, !dying else { return }
+        guard player != nil, !dying, !transitioning else { return }
+        save.region = Content.regionId
         save.px = Double(player.pos.x)
         save.py = Double(player.pos.y)
         if Content.isCave(lastTile.x, lastTile.y) || (boss?.active ?? false) || map.get(lastTile.x, lastTile.y) == .water {

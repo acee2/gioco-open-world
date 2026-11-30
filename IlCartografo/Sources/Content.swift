@@ -4,7 +4,7 @@ import CoreGraphics
 // MARK: - Oggetti
 
 enum PotionKind: String, CaseIterable, Codable {
-    case heal, strength, speed, ward
+    case heal, strength, speed, ward, soup
 
     var name: String {
         switch self {
@@ -12,6 +12,7 @@ enum PotionKind: String, CaseIterable, Codable {
         case .strength: return L.t("Pozione di forza", "Strength potion")
         case .speed: return L.t("Pozione di rapidità", "Swiftness potion")
         case .ward: return L.t("Pozione d'egida", "Aegis potion")
+        case .soup: return L.t("Zuppa calda", "Hot soup")
         }
     }
     var desc: String {
@@ -20,6 +21,7 @@ enum PotionKind: String, CaseIterable, Codable {
         case .strength: return L.t("Danno doppio per 30 s", "Double damage for 30 s")
         case .speed: return L.t("Più veloce per 30 s", "Faster for 30 s")
         case .ward: return L.t("Invulnerabile per 8 s", "Invulnerable for 8 s")
+        case .soup: return L.t("Calore pieno e niente freddo per 90 s", "Full warmth and no cold for 90 s")
         }
     }
     var color: RGBA {
@@ -28,6 +30,7 @@ enum PotionKind: String, CaseIterable, Codable {
         case .strength: return RGBA(0xe0892e)
         case .speed: return RGBA(0x4fb3c9)
         case .ward: return RGBA(0xb07ad8)
+        case .soup: return RGBA(0xc8873a)
         }
     }
     var price: Int {
@@ -36,6 +39,7 @@ enum PotionKind: String, CaseIterable, Codable {
         case .strength: return 25
         case .speed: return 20
         case .ward: return 35
+        case .soup: return 12
         }
     }
 }
@@ -47,15 +51,20 @@ enum Loot {
     case potion(PotionKind, Int)
     case arrows(Int)
     case scrap
+    case sword(Int)
 }
 
 // MARK: - Nemici
 
 enum EnemyKind: String, Codable {
-    case slime, marshSlime, wolf, bat, skeleton, wisp
+    case slime, marshSlime, wolf, bat, skeleton, wisp, golem, salamander, crow, miner
 
     var baseHP: Double {
         switch self {
+        case .golem: return 12
+        case .salamander: return 4
+        case .crow: return 2
+        case .miner: return 7
         case .slime: return 3
         case .marshSlime: return 4
         case .wolf: return 5
@@ -66,12 +75,16 @@ enum EnemyKind: String, Codable {
     }
     var damage: Double {
         switch self {
-        case .wolf: return 2
+        case .wolf, .golem, .miner: return 2
         default: return 1
         }
     }
     var speed: CGFloat {
         switch self {
+        case .golem: return 20
+        case .salamander: return 52
+        case .crow: return 62
+        case .miner: return 38
         case .slime, .marshSlime: return 34
         case .wolf: return 46
         case .bat: return 55
@@ -84,10 +97,13 @@ enum EnemyKind: String, Codable {
         case .bat: return 90
         case .skeleton: return 140
         case .wisp: return 200
+        case .crow: return 130
+        case .golem: return 110
         default: return 100
         }
     }
-    var flies: Bool { self == .bat || self == .wisp }
+    var flies: Bool { self == .bat || self == .wisp || self == .crow }
+    var armored: Bool { self == .golem }
 }
 
 // MARK: - Definizioni dei luoghi (lette dal file della regione)
@@ -130,6 +146,7 @@ struct ChestDef: Codable {
                 return .potion(kind, Int(p.count > 2 ? p[2] : "1") ?? 1)
             case "arrows": return .arrows(Int(p.count > 1 ? p[1] : "0") ?? 0)
             case "scrap": return .scrap
+            case "sword": return .sword(Int(p.count > 1 ? p[1] : "1") ?? 1)
             default: return nil
             }
         }
@@ -152,6 +169,10 @@ struct NPCDef: Codable {
         case "tobia": return L.t("Tobia il pescatore", "Tobia the fisher")
         case "nina": return "Nina"
         case "gualtiero": return L.t("Gualtiero l'eremita", "Gualtiero the hermit")
+        case "ferruccio": return L.t("Capo Ferruccio", "Chief Ferruccio")
+        case "greta": return L.t("Greta la cuoca", "Greta the cook")
+        case "anselmo": return L.t("Anselmo il funaio", "Anselmo the ropemaker")
+        case "teo": return "Teo"
         default: return id
         }
     }
@@ -164,8 +185,14 @@ struct AreaDef: Codable {
     let en: String
     let shape: String          // "rect", "ellipse" (x,y = centro; w,h = raggi), "above" (rect sopra cliffLine)
     let x: Int; let y: Int; let w: Int; let h: Int
+    let cold: Bool?
+    let warm: Bool?
+    let wind: Bool?
 
     var name: String { L.t(it, en) }
+    var isCold: Bool { cold ?? false }
+    var isWarm: Bool { warm ?? false }
+    var isWindy: Bool { wind ?? false }
 
     func contains(_ px: Int, _ py: Int, cliffLine: [Int]?) -> Bool {
         switch shape {
@@ -203,6 +230,14 @@ struct RegionData: Codable {
     let spawns: [SpawnDef]
     let areas: [AreaDef]
     let cliffLine: [Int]?
+    let boss: BossDef?
+    let gateItem: String?
+    let gateFlag: String?
+    let exits: [ExitDef]?
+    let notes: [NoteDef]?
+    let levers: [LeverDef]?
+    let carts: [CartDef]?
+    let snowPiles: [XY]?
 
     var displayName: String { L.lang == .it ? (name["it"] ?? id) : (name["en"] ?? name["it"] ?? id) }
 
@@ -218,8 +253,24 @@ struct RegionData: Codable {
     }
 }
 
+struct BossDef: Codable { let kind: String; let center: XY; let flag: String }
+struct ExitDef: Codable { let x: Int; let y: Int; let to: String; let tx: Int; let ty: Int; let requires: String? }
+struct NoteDef: Codable { let id: String; let x: Int; let y: Int }
+struct LeverDef: Codable { let id: String; let x: Int; let y: Int; let gates: [XY] }
+struct CartDef: Codable { let id: String; let a: XY; let b: XY }
+
 enum Region {
     static var current: RegionData = RegionData.load("region1")
+    static let all = ["region1", "region2"]
+
+    static func exists(_ id: String) -> Bool { Bundle.main.url(forResource: id, withExtension: "json") != nil }
+
+    /// Cambia la regione attiva e ricarica la mappa.
+    static func switchTo(_ id: String) {
+        guard current.id != id, exists(id) else { return }
+        current = RegionData.load(id)
+        WorldMap.reload()
+    }
 }
 
 enum Content {
@@ -235,9 +286,18 @@ enum Content {
     static var spawns: [SpawnDef] { R.spawns }
     static var gateTiles: [XY] { R.gateTiles }
     static var mistTiles: [XY] { R.mistTiles }
+    static var bossDef: BossDef? { R.boss }
+    static var bossFlag: String { R.boss?.flag ?? "boss_defeated" }
+    static var gateFlag: String { R.gateFlag ?? "gate_open" }
+    static var gateItem: String { R.gateItem ?? "item_seal" }
+    static var exits: [ExitDef] { R.exits ?? [] }
+    static var notes: [NoteDef] { R.notes ?? [] }
+    static var levers: [LeverDef] { R.levers ?? [] }
+    static var carts: [CartDef] { R.carts ?? [] }
+    static var snowPiles: [XY] { R.snowPiles ?? [] }
+    static var regionId: String { R.id }
 
     static func point(_ k: String) -> XY { R.points[k] ?? R.spawn }
-    static var note: XY { point("note") }
     static var cat: XY { point("cat") }
     static var gate: XY { point("gate") }
     static var bossCenter: XY { point("bossCenter") }
@@ -249,7 +309,7 @@ enum Content {
     }
     static func areaTag(_ x: Int, _ y: Int) -> String { area(x, y)?.tag ?? "" }
     static func regionName(_ x: Int, _ y: Int) -> String { area(x, y)?.name ?? R.displayName }
-    static func isCave(_ x: Int, _ y: Int) -> Bool { areaTag(x, y) == "cave" }
+    static func isCave(_ x: Int, _ y: Int) -> Bool { let t = areaTag(x, y); return t == "cave" || t == "mine" }
     static func isVillage(_ x: Int, _ y: Int) -> Bool { areaTag(x, y) == "village" }
 }
 
@@ -273,6 +333,8 @@ struct SaveData: Codable {
     var dayTime: Double = 0.3
     var playTime: Double = 0
     var pins: [Int]? = nil
+    var region: String? = nil
+    var exploredOther: [String: [UInt8]]? = nil
 
     func has(_ f: String) -> Bool { flags.contains(f) }
     mutating func set(_ f: String) { flags.insert(f) }

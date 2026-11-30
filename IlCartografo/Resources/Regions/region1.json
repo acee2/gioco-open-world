@@ -33,7 +33,18 @@
   "f": "fence",
   "b": "bridge",
   "M": "mistWall",
-  "G": "bossGate"
+  "G": "bossGate",
+  "s": "snow",
+  "P": "snowTree",
+  "k": "basalt",
+  "L": "lava",
+  "V": "chasm",
+  "I": "grapplePost",
+  "m": "mineFloor",
+  "Q": "mineWall",
+  "r": "rail",
+  "B": "ropeBridge",
+  "g": "mineGate"
  },
  "rows": [
   "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXoooooooooooooooooooooooooooooooooooooooooooooooooooo*ooooooooooooooooooooooooooooo",
@@ -44,15 +55,15 @@
   "XXXX____________XXXXXXXXXXXX____________XXXXXX##......Y.........................\".\"\"ooooooooooooooMoooooooooooooo...,..\"\"\"\"\"o\"oo",
   "XXXX______XXX____XXXXXXXXXX______________XXXXX##..............o......,..........\"o\"\"oooooooooooo*****oooooooooooo.....o.\"\"\"\"\"\"oo",
   "XXXXX______XXX______XXXXXX______X________XXXXX##...........Y..,................o\"\"\".oooooooooo*********oooooooooo....,.,..\"\"\"\"oo",
-  "XXXXXXXX_____________XXXX____XXXXXXX_____XXXXX##...............o...........o..,.\"\"........ooo***********ooo\"\"\".....,......\"\"\"\"oo",
-  "XXXXXXXXX___________________XXXXXXXXX___XXXXXX##........o..,.....o.................o.....ooo*************ooo...........o..\"\"\"\"oo",
-  "XXXXXXXXXX_________________XXXXXXXXXX___XXXXXX##..Y..\"\"...........................Y......ooo*************ooo.........o.\"\".Y...oo",
-  "XXXXXXXXXXXXXXXXX_________XXXXXXXXXXX_____XXXX##\"...\"\"\"==..Y.............\"......o......,ooo***************ooo..........\"\"\"....oo",
-  "XXXXXXXXXXXXXXXXXXX______XXXXXXXXXXXX______XXX##\"\"\"\"\"\"\"====..........,..o...o.....oo....ooo***************ooo...........\"\"\"Y..oo",
-  "XXXXXXXXXXXXXXXXXXXXX_____XXXXXXXXXX_______XXX##\"\"\"\"\"\"\"=====....Y.o....o.o.......o..o...ooo***************ooo.....o.....\"\"....oo",
-  "XXXXXXXXXXXXXXXXXXXXXX_____XXXXXXXXX_______XXX##Y\"\"\"\"\"\"o.====............,,...........Y.ooo***************ooo...........\"\"....oo",
+  "XXXXXXXX_____________XXXX____XXXXXXX_____XXXXX##...............o...........o..,.\"\"........ooo***********ooo\"\"\".....VVV....\"\"\"\"oo",
+  "XXXXXXXXX___________________XXXXXXXXX___XXXXXX##........o..,.....o.................o.....ooo*************ooo......VV.VVo..\"\"\"\"oo",
+  "XXXXXXXXXX_________________XXXXXXXXXX___XXXXXX##..Y..\"\"...........................Y......ooo*************ooo.....VV...VV\".Y...oo",
+  "XXXXXXXXXXXXXXXXX_________XXXXXXXXXXX_____XXXX##\"...\"\"\"==..Y.............\"......o......,ooo***************ooo....V.....V\"\"....oo",
+  "XXXXXXXXXXXXXXXXXXX______XXXXXXXXXXXX______XXX##\"\"\"\"\"\"\"====..........,..o...o.....oo....ooo***************ooo....VVI..VV\"\"\"Y..oo",
+  "XXXXXXXXXXXXXXXXXXXXX_____XXXXXXXXXX_______XXX##\"\"\"\"\"\"\"=====....Y.o....o.o.......o..o...ooo***************ooo.....VV.VV.\"\"....oo",
+  "XXXXXXXXXXXXXXXXXXXXXX_____XXXXXXXXX_______XXX##Y\"\"\"\"\"\"o.====............,,...........Y.ooo***************ooo......VVV..\"\"....oo",
   "XXXXXXXXXXXXXXXXXXXXXX_____XXXXXXXX_______XXXX##o\"\"\"\"\"\"...====...o....\"..,....Y...o.....ooo***************ooo............==...oo",
-  "XXXXXXXXXXXXXXXXXXXXX_______XXXXXX____XXXXXXXX##\"\"\"\"\".,....====.....\"\"\"\"..,oo\"\"\"Y........ooo*************ooo...........o.==..,oo",
+  "XXXXXXXXXXXXXXXXXXXXX_______XXXXXX____XXXXXXXX##\"\"\"\"\".,....====.....\"\"\"\"..,oo\"\"\"Y........ooo*************ooo........=I=====..,oo",
   "XXXXXXXXX___X__XXXXX_________XX______XXXXXXXXX##\"\"\"\"...oo...====.\"\"o\"\"\"\"\"\"o\"\"\"\"\"\"........ooo*************ooo.............==...oo",
   "XXXXXXXX_______________XX___________XXXXXXXXXX##\"\"\"Y.,.......===.\"o\"\"\"\"\"\"\"\"\"\"\"\"\"\",........ooo***********ooo.o.Y\"\"........==...oo",
   "XXXXXXXX______________XXXX_________XXXXXXXXXXX##\"\"\"\"...YY.....==\"\"\"o\"\"\"\"\"\"\"\"\"\"\"\"\".........oooo*********ooooY..\"o\"\"\"\".....==...oo",
@@ -154,10 +165,6 @@
   14
  ],
  "points": {
-  "note": [
-   10,
-   92
-  ],
   "cat": [
    83,
    31
@@ -187,6 +194,36 @@
    84
   ]
  },
+ "boss": {
+  "kind": "warden",
+  "center": [
+   98,
+   98
+  ],
+  "flag": "boss_defeated"
+ },
+ "gateItem": "item_seal",
+ "gateFlag": "gate_open",
+ "exits": [
+  {
+   "x": 98,
+   "y": 110,
+   "to": "region2",
+   "tx": 64,
+   "ty": 3,
+   "requires": "boss_defeated"
+  }
+ ],
+ "notes": [
+  {
+   "id": "item_page1",
+   "x": 10,
+   "y": 92
+  }
+ ],
+ "levers": [],
+ "carts": [],
+ "snowPiles": [],
  "gateTiles": [
   [
    98,
@@ -473,6 +510,15 @@
    "loot": [
     "coins:50",
     "arrows:10"
+   ]
+  },
+  {
+   "id": "r1_hook_secret",
+   "x": 116,
+   "y": 100,
+   "loot": [
+    "coins:60",
+    "potion:ward:1"
    ]
   }
  ],
@@ -781,6 +827,14 @@
    ],
    "without": "gate",
    "note": "arena solo con il sigillo"
+  },
+  {
+   "target": [
+    116,
+    100
+   ],
+   "without": "hook",
+   "note": "dolina segreta solo con il rampino"
   }
  ],
  "cliffLine": [

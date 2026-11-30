@@ -81,6 +81,28 @@ extension GameScene {
         motes.zPosition = 44
         worldNode.addChild(motes)
         moteEmitter = motes
+
+        // neve che cade (più fitta col vento)
+        let snow = SKEmitterNode()
+        snow.particleTexture = Art.mote
+        snow.particleBirthRate = 0
+        snow.particleLifetime = 7
+        snow.particlePositionRange = CGVector(dx: 600, dy: 10)
+        snow.particleSpeed = 22
+        snow.particleSpeedRange = 8
+        snow.emissionAngle = -.pi / 2
+        snow.emissionAngleRange = 0.3
+        snow.xAcceleration = 3
+        snow.particleAlpha = 0.85
+        snow.particleAlphaRange = 0.15
+        snow.particleScale = 0.9
+        snow.particleScaleRange = 0.6
+        snow.particleColor = SKColor(red: 0.93, green: 0.94, blue: 1, alpha: 1)
+        snow.particleColorBlendFactor = 1
+        snow.targetNode = worldNode
+        snow.zPosition = 46
+        worldNode.addChild(snow)
+        snowEmitter = snow
     }
 
 
@@ -94,6 +116,9 @@ extension GameScene {
         let pass = tag == "pass"
         let high = tag == "high" || tag == "ruins"
         let lake = tag == "lake"
+        let area = Content.area(lastTile.x, lastTile.y)
+        let cold = area?.isCold ?? false
+        let hot = tag == "lava" || tag == "furnace" || tag == "mine"
         let vw = size.width * camScale, vh = size.height * camScale
 
         // nebbia
@@ -102,6 +127,10 @@ extension GameScene {
         if pass { fogA = 0.26 }
         if high { fogA = 0.14 }
         if forest { fogA = 0.11 }
+        if tag == "gorge" { fogA = 0.2 }
+        if tag == "peak" { fogA = 0.16 }
+        if tag == "ash" || tag == "lava" { fogA = 0.13 }
+        if tag == "pines" || tag == "slopes" || tag == "furnace" { fogA = 0.1 }
         if inCave { fogA = 0 }
         fogA *= 1 + night * 0.5
         for f in fog {
@@ -119,7 +148,13 @@ extension GameScene {
         leafEmitter?.position = cam.position
         leafEmitter?.particleBirthRate = forest ? 4 : (high ? 1.2 : 0)
         moteEmitter?.position = cam.position
-        if marsh || pass {
+        snowEmitter?.position = cam.position + CGPoint(x: 0, y: vh / 2 + 20)
+        snowEmitter?.particleBirthRate = cold ? ((area?.isWindy ?? false) ? 26 : 14) : 0
+        snowEmitter?.xAcceleration = gustLeft > 0 ? windVec.x * 1.2 : 3
+        if hot {
+            moteEmitter?.particleBirthRate = 6
+            moteEmitter?.particleColor = SKColor(red: 1, green: 0.55, blue: 0.2, alpha: 1)
+        } else if marsh || pass {
             moteEmitter?.particleBirthRate = 7
             moteEmitter?.particleColor = SKColor(red: 0.85, green: 0.84, blue: 0.95, alpha: 1)
         } else if inCave {
@@ -131,7 +166,7 @@ extension GameScene {
         }
 
         // lucciole: nella cripta sempre, all'aperto al crepuscolo e di notte
-        let fliesOn = inCave || (night > 0.25 && (forest || marsh || lake || high))
+        let fliesOn = tag == "cave" || (night > 0.25 && (forest || marsh || lake || high))
         let fc = inCave ? SKColor(red: 0.55, green: 0.95, blue: 1, alpha: 1) : SKColor(red: 0.85, green: 1, blue: 0.45, alpha: 1)
         for i in 0..<fireflies.count {
             let rel = fireflies[i].anchor - cam.position
@@ -190,6 +225,18 @@ extension GameScene {
         if let b = boss, !b.dead { lights.append((p: b.pos + CGPoint(x: 0, y: 16), r: b.active ? 74 : 44)) }
         for f in fireflies where f.node.alpha > 0.1 { lights.append((p: f.node.position, r: 16 * f.node.alpha)) }
         for p in projectiles where p.isOrb { lights.append((p: p.pos, r: 22)) }
+        for h in hazards { lights.append((p: h.pos + CGPoint(x: 0, y: 4), r: 30)) }
+        do {
+            let vwT = Int(size.width * camScale) / TS / 2 + 2, vhT = Int(size.height * camScale) / TS / 2 + 2
+            let ct = WorldMap.tileOf(cam.position)
+            var n = 0
+            for y in stride(from: ct.y - vhT, through: ct.y + vhT, by: 1) {
+                for x in stride(from: ct.x - vwT, through: ct.x + vwT, by: 1) where map.get(x, y) == .lava && n < 45 && (x + y) % 2 == 0 {
+                    lights.append((p: WorldMap.center(x, y), r: 30))
+                    n += 1
+                }
+            }
+        }
 
         let vw = size.width * camScale, vh = size.height * camScale
         let cx = cam.position.x, cy = cam.position.y

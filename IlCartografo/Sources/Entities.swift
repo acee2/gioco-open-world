@@ -119,8 +119,9 @@ final class Enemy {
 // MARK: - Boss
 
 final class Boss {
+    let kind: String
     let node = SKNode()
-    let sprite = SKSpriteNode(texture: Art.boss[0])
+    let sprite: SKSpriteNode
     let glow = SKSpriteNode(texture: Art.glowTex)
     let home: CGPoint
     var pos: CGPoint
@@ -136,17 +137,23 @@ final class Boss {
     var slamTimer = 0.0
     var slamPos = CGPoint.zero
     var fadeTimer = 0.0
+    var cooled = 0.0            // Fornace: secondi di vulnerabilità dopo la neve
+    var hotMsgT = 0.0
 
-    init(at p: CGPoint, diff: Difficulty) {
+    var isFurnace: Bool { kind == "furnace" }
+
+    init(at p: CGPoint, diff: Difficulty, kind: String) {
+        self.kind = kind
         home = p
         pos = p
-        maxHP = Int((36 * diff.enemyHP).rounded())
+        sprite = SKSpriteNode(texture: kind == "furnace" ? Art.furnace[0] : Art.boss[0])
+        maxHP = Int(((kind == "furnace" ? 30 : 36) * diff.enemyHP).rounded())
         hp = maxHP
         sprite.anchorPoint = CGPoint(x: 0.5, y: 0)
         sprite.position = CGPoint(x: 0, y: -6)
-        sprite.size = CGSize(width: 40, height: 40)
-        glow.size = CGSize(width: 110, height: 110)
-        glow.color = SKColor(red: 0.56, green: 0.89, blue: 0.91, alpha: 1)
+        sprite.size = kind == "furnace" ? CGSize(width: 60, height: 60) : CGSize(width: 40, height: 40)
+        glow.size = kind == "furnace" ? CGSize(width: 150, height: 150) : CGSize(width: 110, height: 110)
+        glow.color = kind == "furnace" ? SKColor(red: 1, green: 0.45, blue: 0.15, alpha: 1) : SKColor(red: 0.56, green: 0.89, blue: 0.91, alpha: 1)
         glow.colorBlendFactor = 1
         glow.alpha = 0.35
         glow.blendMode = .add
@@ -163,11 +170,21 @@ final class Boss {
 
     func refresh(dt: Double) {
         anim += dt
-        sprite.texture = Art.boss[Int(anim * 2.5) % 2]
+        let frames = isFurnace ? Art.furnace : Art.boss
+        sprite.texture = frames[Int(anim * 2.5) % 2]
         flash = max(0, flash - dt)
-        sprite.color = .white
-        sprite.colorBlendFactor = flash > 0 ? 0.8 : 0
-        glow.alpha = 0.25 + CGFloat(sin(anim * 3)) * 0.1 + (phaseLevel == 3 ? 0.15 : 0)
+        cooled = max(0, cooled - dt)
+        hotMsgT = max(0, hotMsgT - dt)
+        if flash > 0 {
+            sprite.color = .white
+            sprite.colorBlendFactor = 0.8
+        } else if isFurnace && cooled > 0 {
+            sprite.color = SKColor(red: 0.6, green: 0.75, blue: 0.95, alpha: 1)
+            sprite.colorBlendFactor = 0.6
+        } else {
+            sprite.colorBlendFactor = 0
+        }
+        glow.alpha = (isFurnace && cooled > 0 ? 0.08 : 0.25) + CGFloat(sin(anim * 3)) * 0.1 + (phaseLevel == 3 ? 0.15 : 0)
         node.position = pos
         node.zPosition = depthZ(pos.y)
     }
@@ -183,6 +200,8 @@ final class Projectile {
     let fromPlayer: Bool
     var life: Double
     let isOrb: Bool
+    var isSnow = false
+    var isFire = false
 
     init(tex: SKTexture, pos: CGPoint, vel: CGPoint, damage: Int, fromPlayer: Bool, life: Double, isOrb: Bool) {
         node = SKSpriteNode(texture: tex)
@@ -230,10 +249,13 @@ enum ObjKind {
     case chest(ChestDef)
     case npc(NPCDef)
     case sign(SignDef)
-    case note
+    case note(NoteDef)
     case cat
     case gate
-    case exit
+    case exit(ExitDef)
+    case lever(LeverDef)
+    case cart(CartDef, Int)
+    case snowPile(Int)
 }
 
 final class WorldObject {
@@ -265,6 +287,9 @@ final class WorldObject {
         case .cat: return L.t("Prendi", "Take")
         case .gate: return L.t("Usa", "Use")
         case .exit: return L.t("Vai", "Go")
+        case .lever: return L.t("Tira", "Pull")
+        case .cart: return L.t("Sali", "Ride")
+        case .snowPile: return L.t("Neve", "Snow")
         }
     }
 }

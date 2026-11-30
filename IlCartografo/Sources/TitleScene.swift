@@ -139,6 +139,16 @@ final class TitleScene: SKScene, ModalHost {
 
     private func startGame(save: SaveData, isNew: Bool) {
         guard let view = view else { return }
+        var save = save
+        Region.switchTo(isNew ? "region1" : (save.region ?? "region1"))
+        if save.explored.count != MW * MH { save.explored = Array(repeating: 0, count: MW * MH) }
+        if isNew {
+            let c = WorldMap.center(Content.spawn.x, Content.spawn.y)
+            save.px = Double(c.x)
+            save.py = Double(c.y)
+            save.region = "region1"
+            save.store()
+        }
         let g = GameScene(size: size, save: save, isNew: isNew)
         g.scaleMode = .resizeFill
         view.presentScene(g, transition: .fade(with: .black, duration: 0.8))

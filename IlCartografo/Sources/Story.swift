@@ -32,7 +32,7 @@ extension GameScene {
         }
     }
 
-    func mainObjective() -> String {
+    func mainObjectiveR1() -> String {
         if !save.has("talk_mirta") { return L.t("Parla con l'anziana Mirta nel Borgo Lanterna.", "Talk to Elder Mirta in Lantern Hamlet.") }
         if !save.has("survey_hill") { return L.t("Fai il rilievo della Collina del Borgo, poco a est del villaggio.", "Survey the Village Hill, just east of the hamlet.") }
         if !save.has("met_hermit") { return L.t("Cerca l'eremita Gualtiero nel Bosco Sussurrante, a nord-ovest.", "Find Gualtiero the hermit in the Whispering Wood, to the north-west.") }
@@ -46,11 +46,11 @@ extension GameScene {
         }
         if !save.has("gate_open") { return L.t("Scala le scogliere a nord del lago con la corda e apri il cancello del Passo della Nebbia.", "Climb the cliffs north of the lake with the rope and open the Mist Pass gate.") }
         if !save.has("boss_defeated") { return L.t("Sconfiggi il Guardiano della Nebbia.", "Defeat the Mist Warden.") }
-        return L.t("Regione I completata. Oltre la nebbia ti aspetta la Regione II (in arrivo).", "Region I complete. Region II awaits beyond the mist (coming soon).")
+        return L.t("Regione I completata. Attraversa la nebbia a nord del Passo: ti aspettano le Montagne di Cenere.", "Region I complete. Cross the mist north of the Pass: the Ash Mountains await.")
     }
 
     /// Dove si trova il prossimo obiettivo principale (per la bussola).
-    func objectiveTarget() -> XY? {
+    func objectiveTargetR1() -> XY? {
         let pt = lastTile
         let tag = Content.areaTag(pt.x, pt.y)
         let aboveCliff = tag == "high" || tag == "ruins" || tag == "pass"
@@ -71,11 +71,10 @@ extension GameScene {
             return Content.exitTile
         }
         if inCave { return Content.point("caveInside") }
-        if !save.has("boss_defeated") { return Content.point("ropeBase") }
-        return nil
+        return Content.point("ropeBase")
     }
 
-    func sideQuests() -> [(String, String, Bool)] {
+    func sideQuestsR1() -> [(String, String, Bool)] {
         var q: [(String, String, Bool)] = []
         if save.has("q_tobia") {
             q.append((L.t("La barca di Tobia", "Tobia's boat"),
@@ -90,7 +89,7 @@ extension GameScene {
                       L.t("Porta a Bruno 3 frammenti di ferro dalle Rovine di Sel (\(save.scraps)/3).", "Bring Bruno 3 iron fragments from the Ruins of Sel (\(save.scraps)/3)."), save.has("q_bruno_done")))
         }
         let read = Content.steles.filter { save.has($0.id) }.count
-        if read > 0 {
+        if read > 0 && Content.regionId == "region1" {
             q.append((L.t("Le Pietre Parlanti", "The Speaking Stones"),
                       L.t("Leggi tutte le pietre antiche della valle (\(read)/4).", "Read every ancient stone in the valley (\(read)/4)."), read >= 4))
         }
@@ -108,10 +107,13 @@ extension GameScene {
         case .chest(let c): openChest(c, obj: o)
         case .npc(let n): talk(n)
         case .sign(let s): say([(L.t("Cartello", "Sign"), L.t(s.it, s.en))])
-        case .note: takeNote(o)
+        case .note(let n): takeNote(n, o)
+        case .lever(let l): pullLever(l, obj: o)
+        case .cart(let c, let end): rideCart(c, end: end)
+        case .snowPile(let i): takeSnow(i, obj: o)
         case .cat: takeCat(o)
-        case .gate: useGate()
-        case .exit: exitRegion()
+        case .gate: if Content.regionId == "region2" { useGateR2() } else { useGate() }
+        case .exit(let e): useExit(e)
         }
     }
 
@@ -158,15 +160,17 @@ extension GameScene {
         say([(title, L.t(s.it, s.en))]) { [weak self] in
             guard let self = self, first else { return }
             let read = Content.steles.filter { self.save.has($0.id) }.count
-            if read >= 4 && !self.save.has("steles_reward") {
-                self.save.set("steles_reward")
+            let total = Content.steles.count
+            let rewardFlag = Content.regionId == "region1" ? "steles_reward" : "steles_reward_" + Content.regionId
+            if read >= total && !self.save.has(rewardFlag) {
+                self.save.set(rewardFlag)
                 self.save.maxHP += 2
                 self.save.hp = self.save.maxHP
                 Sound.shared.play("victory")
-                self.say([(title, L.t("Le quattro pietre risuonano insieme. Senti il loro peso diventare forza. (+1 cuore)",
-                                      "The four stones ring together. You feel their weight become strength. (+1 heart)"))])
+                self.say([(title, L.t("Tutte le pietre della regione risuonano insieme. Senti il loro peso diventare forza. (+1 cuore)",
+                                      "Every stone of the region rings together. You feel their weight become strength. (+1 heart)"))])
             } else {
-                self.hud.showMessage(L.t("Pietre lette: \(read)/4", "Stones read: \(read)/4"))
+                self.hud.showMessage(L.t("Pietre lette: \(read)/\(total)", "Stones read: \(read)/\(total)"))
             }
             self.storeSave()
         }
@@ -196,6 +200,9 @@ extension GameScene {
             case .arrows(let n):
                 save.arrows += n
                 lines.append(L.t("\(n) frecce", "\(n) arrows"))
+            case .sword(let lvl):
+                save.swordLevel = max(save.swordLevel, lvl)
+                lines.append(L.t("la Lama di Brace! (danno 4)", "the Ember Blade! (damage 4)"))
             case .scrap:
                 save.scraps += 1
                 lines.append(L.t("Frammento di ferro antico (\(save.scraps)/3)", "Ancient iron fragment (\(save.scraps)/3)"))
@@ -224,24 +231,44 @@ extension GameScene {
         case "item_rope": return L.t("Corda da scalata", "Climbing rope")
         case "item_boat": return L.t("Barca di Tobia", "Tobia's boat")
         case "item_shield": return L.t("Scudo di quercia", "Oak shield")
+        case "item_hook": return L.t("Rampino di Anselmo", "Anselmo's grappling hook")
+        case "item_cloak": return L.t("Mantello foderato", "Fur-lined cloak")
+        case "item_ember": return L.t("Cuore di Brace", "Ember Heart")
+        case "crystal_1", "crystal_2", "crystal_3": return L.t("un Cristallo di brina", "a Frost crystal")
         default: return f
         }
     }
 
-    private func takeNote(_ o: WorldObject) {
-        save.set("item_page1")
+    private func takeNote(_ n: NoteDef, _ o: WorldObject) {
+        save.set(n.id)
         o.node.removeFromParent()
         Sound.shared.play("pickup")
-        let t = L.t("Diario di Orsino, pagina 1", "Orsino's journal, page 1")
-        say([
-            (t, L.t("«Le lucciole qui sotto non sono lucciole. Sono parole rimaste senza mappa. Le ho seguite fino al Sigillo.»",
-                    "\"The fireflies down here are not fireflies. They are words left without a map. I followed them to the Seal.\"")),
-            (t, L.t("«Il Guardiano del Passo non è malvagio. È stanco. Custodisce la nebbia da quando il regno di Sel ha smesso di disegnare.»",
-                    "\"The Warden of the Pass is not evil. It is tired. It has guarded the mist since the kingdom of Sel stopped drawing.\"")),
-            (t, L.t("«Se mi segui, apprendista, porta il Sigillo oltre le scogliere. E non dimenticare di fare i rilievi: una terra mappata è una terra che non può sparire.»",
-                    "\"If you follow me, apprentice, take the Seal beyond the cliffs. And don't forget your surveys: a mapped land is a land that cannot vanish.\"")),
-        ])
+        say(journalPage(n.id))
         storeSave()
+    }
+
+    func journalPage(_ id: String) -> [(String, String)] {
+        switch id {
+        case "item_page3":
+            let t = L.t("Diario di Orsino, pagina 3", "Orsino's journal, page 3")
+            return [
+                (t, L.t("«Il Cuore di Brace tiene la Fornace addormentata. Se lo tolgo, si sveglierà. Se lo lascio, la cenere seppellirà la strada per la costa.»",
+                        "\"The Ember Heart keeps the Furnace asleep. If I take it, it will wake. If I leave it, the ash will bury the road to the coast.\"")),
+                (t, L.t("«Ho visto qualcuno, quaggiù. Un'ombra con una gomma d'argento: cancellava i binari dalla roccia, come se fossero disegni a matita.»",
+                        "\"I saw someone down here. A shadow with a silver eraser: it was rubbing the tracks out of the rock, as if they were pencil drawings.\"")),
+                (t, L.t("«Il Cancellatore è reale. E va verso il mare.»", "\"The Eraser is real. And it is heading for the sea.\"")),
+            ]
+        default:
+            let t = L.t("Diario di Orsino, pagina 1", "Orsino's journal, page 1")
+            return [
+                (t, L.t("«Le lucciole qui sotto non sono lucciole. Sono parole rimaste senza mappa. Le ho seguite fino al Sigillo.»",
+                        "\"The fireflies down here are not fireflies. They are words left without a map. I followed them to the Seal.\"")),
+                (t, L.t("«Il Guardiano del Passo non è malvagio. È stanco. Custodisce la nebbia da quando il regno di Sel ha smesso di disegnare.»",
+                        "\"The Warden of the Pass is not evil. It is tired. It has guarded the mist since the kingdom of Sel stopped drawing.\"")),
+                (t, L.t("«Se mi segui, apprendista, porta il Sigillo oltre le scogliere. E non dimenticare di fare i rilievi: una terra mappata è una terra che non può sparire.»",
+                        "\"If you follow me, apprentice, take the Seal beyond the cliffs. And don't forget your surveys: a mapped land is a land that cannot vanish.\"")),
+            ]
+        }
     }
 
     private func takeCat(_ o: WorldObject) {
@@ -273,21 +300,6 @@ extension GameScene {
                   "You press the Mist Seal into the hollow. The runes go dark one by one and the gate opens. On the other side, something wakes."))])
     }
 
-    private func exitRegion() {
-        say([
-            (L.t("Oltre la nebbia", "Beyond the mist"),
-             L.t("Il sentiero sale verso le Montagne di Cenere. Le impronte di Orsino sono fresche nella neve grigia.",
-                 "The path climbs towards the Ash Mountains. Orsino's footprints are fresh in the grey snow.")),
-            (L.t("Oltre la nebbia", "Beyond the mist"),
-             L.t("La Regione II arriverà in un prossimo aggiornamento. Per ora puoi continuare a esplorare Brumafonda e completare la mappa.",
-                 "Region II will arrive in a future update. For now you can keep exploring Mistvale and complete the map.")),
-        ]) { [weak self] in
-            guard let self = self else { return }
-            self.player.pos = WorldMap.center(Content.bossCenter.x, Content.bossCenter.y + 4)
-            self.lastTile = WorldMap.tileOf(self.player.pos)
-        }
-    }
-
     func bossEpilogue() {
         Sound.shared.playMusic("ambient")
         Sound.shared.play("victory")
@@ -301,8 +313,8 @@ extension GameScene {
             (t, L.t("«Proseguo verso le Montagne di Cenere. Qualcuno sta cancellando le terre prima che vengano disegnate. Raggiungimi.»",
                     "\"I am heading to the Ash Mountains. Someone is erasing lands before they are drawn. Find me.\"")),
             (L.t("Regione I completata", "Region I complete"),
-             L.t("Hai liberato il Passo della Nebbia (+1 cuore). La nebbia a nord si è aperta. Mappa esplorata: \(mapPercent)%.",
-                 "You freed the Mist Pass (+1 heart). The mist to the north has opened. Map explored: \(mapPercent)%.")),
+             L.t("Hai liberato il Passo della Nebbia (+1 cuore). A nord, oltre la nebbia, la strada sale verso le Montagne di Cenere. Mappa esplorata: \(mapPercent)%.",
+                 "You freed the Mist Pass (+1 heart). To the north, beyond the mist, the road climbs to the Ash Mountains. Map explored: \(mapPercent)%.")),
         ])
     }
 
@@ -310,7 +322,7 @@ extension GameScene {
 
     func talk(_ n: NPCDef) {
         let name = n.name
-        let p = Art.npc[n.id]
+        let p: SKTexture? = Art.npcTex(n)
         func ln(_ it: String, _ en: String) -> (String, String) { (name, L.t(it, en)) }
 
         switch n.id {
@@ -459,7 +471,7 @@ extension GameScene {
             }
 
         default:
-            break
+            talkR2(n)
         }
     }
 }

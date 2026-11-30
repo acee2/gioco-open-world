@@ -10,12 +10,25 @@ import worldgen_region1 as w
 
 TILES = ["grass","flowers","tallGrass","tree","path","water","shallow","sand","swamp","deadTree","rock",
          "cliff","ropeAnchor","caveFloor","caveWall","caveEntrance","ruinsFloor","ruinsWall","stoneFloor",
-         "houseWall","roof","door","fence","bridge","mistWall","bossGate"]
-CHARS = ".,\"T=~-:%Yo#H_XA+W*hRDfbMG"
+         "houseWall","roof","door","fence","bridge","mistWall","bossGate",
+         "snow","snowTree","basalt","lava","chasm","grapplePost","mineFloor","mineWall","rail","ropeBridge","mineGate"]
+CHARS = ".,\"T=~-:%Yo#H_XA+W*hRDfbMG" + "sPkLVImQrBg"
 LEGEND = {c: t for c, t in zip(CHARS, TILES)}
 TO_CHAR = {t: c for c, t in LEGEND.items()}
 
 def hexs(v): return "%06x" % v
+
+# segreto col rampino sull'Altopiano di Sel (dolina con scrigno)
+import math as _m
+for y in range(94, 106):
+    for x in range(110, 123):
+        d = _m.hypot(x - 116, y - 100)
+        if 2.2 <= d < 3.6: w.set_(x, y, "chasm")
+        elif d < 2.2: w.set_(x, y, "grass")
+w.set_(115, 99, "grapplePost"); w.set_(117, 95, "grapplePost")
+for x in range(116, 122):
+    if w.get(x, 95) not in ("chasm", "grapplePost"): w.set_(x, 95, "path")
+    if w.get(x, 96) in ("rock", "deadTree", "tallGrass"): w.set_(x, 96, "grass")
 
 region = {
     "format": 1,
@@ -25,9 +38,14 @@ region = {
     "legend": LEGEND,
     "rows": ["".join(TO_CHAR[w.get(x, y)] for x in range(w.MW)) for y in range(w.MH - 1, -1, -1)],
     "spawn": [30, 14],
-    "points": {"note": [10, 92], "cat": [83, 31], "gate": [98, 89], "bossCenter": [98, 98],
+    "points": {"cat": [83, 31], "gate": [98, 89], "bossCenter": [98, 98],
                "exit": [98, 110], "ropeBase": [88, w.cliffY(88) - 1], "caveEntrance": [20, 82],
                "caveInside": [20, 84]},
+    "boss": {"kind": "warden", "center": [98, 98], "flag": "boss_defeated"},
+    "gateItem": "item_seal", "gateFlag": "gate_open",
+    "exits": [{"x": 98, "y": 110, "to": "region2", "tx": 64, "ty": 3, "requires": "boss_defeated"}],
+    "notes": [{"id": "item_page1", "x": 10, "y": 92}],
+    "levers": [], "carts": [], "snowPiles": [],
     "gateTiles": [[98, 89], [98, 90]],
     "mistTiles": [[98, 106], [98, 107]],
     "npcs": [
@@ -79,6 +97,7 @@ region = {
         {"id": "ruins_scrap2", "x": 75, "y": 79, "loot": ["scrap"]},
         {"id": "ruins_scrap3", "x": 62, "y": 79, "loot": ["scrap", "coins:10"]},
         {"id": "high_hidden", "x": 124, "y": 64, "loot": ["coins:50", "arrows:10"]},
+        {"id": "r1_hook_secret", "x": 116, "y": 100, "loot": ["coins:60", "potion:ward:1"]},
     ],
     "signs": [
         {"x": 28, "y": 25, "it": "Borgo Lanterna. Nord: Bosco Sussurrante. Est: Lago Specchio e Paludi Grigie.",
@@ -113,6 +132,7 @@ region["progression"] = [
     {"target": [90, 62], "without": "rope", "note": "altopiano solo con la corda"},
     {"target": [38, 104], "without": "lantern", "note": "cripta solo con la lanterna"},
     {"target": [98, 98], "without": "gate", "note": "arena solo con il sigillo"},
+    {"target": [116, 100], "without": "hook", "note": "dolina segreta solo con il rampino"},
 ]
 # "above": dentro il rettangolo e sopra la linea delle scogliere (una quota per colonna)
 region["cliffLine"] = [w.cliffY(x) for x in range(w.MW)]

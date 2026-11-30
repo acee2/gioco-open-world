@@ -10,10 +10,12 @@ enum Tile: UInt8, CaseIterable {
     case grass, flowers, tallGrass, tree, path, water, shallow, sand, swamp, deadTree, rock
     case cliff, ropeAnchor, caveFloor, caveWall, caveEntrance, ruinsFloor, ruinsWall, stoneFloor
     case houseWall, roof, door, fence, bridge, mistWall, bossGate
+    case snow, snowTree, basalt, lava, chasm, grapplePost, mineFloor, mineWall, rail, ropeBridge, mineGate
 
     var solid: Bool {
         switch self {
-        case .tree, .deadTree, .rock, .cliff, .caveWall, .ruinsWall, .houseWall, .roof, .door, .fence, .mistWall, .bossGate:
+        case .tree, .deadTree, .rock, .cliff, .caveWall, .ruinsWall, .houseWall, .roof, .door, .fence, .mistWall, .bossGate,
+             .snowTree, .grapplePost, .mineWall, .chasm, .rail, .mineGate:
             return true
         default:
             return false
@@ -25,7 +27,8 @@ enum Tile: UInt8, CaseIterable {
         case .swamp: return 0.6
         case .shallow: return 0.75
         case .tallGrass: return 0.92
-        case .path, .stoneFloor, .bridge: return 1.08
+        case .snow: return 0.88
+        case .path, .stoneFloor, .bridge, .ropeBridge, .mineFloor: return 1.08
         default: return 1
         }
     }
@@ -53,12 +56,24 @@ enum Tile: UInt8, CaseIterable {
         case .bridge: return RGBA(0x87603f)
         case .mistWall: return RGBA(0xbfbcd6)
         case .bossGate: return RGBA(0x8fe3e8)
+        case .snow: return RGBA(0xd0d4de)
+        case .snowTree: return RGBA(0x2f4a40)
+        case .basalt: return RGBA(0x3e3a44)
+        case .lava: return RGBA(0xe8642a)
+        case .chasm: return RGBA(0x0c0a10)
+        case .grapplePost: return RGBA(0xd9b44a)
+        case .mineFloor: return RGBA(0x6a5a48)
+        case .mineWall: return RGBA(0x241e1c)
+        case .rail: return RGBA(0x9a9aa6)
+        case .ropeBridge: return RGBA(0xa07040)
+        case .mineGate: return RGBA(0x8a6a44)
         }
     }
 }
 
 final class WorldMap {
-    static let shared = WorldMap()
+    static private(set) var shared = WorldMap()
+    static func reload() { shared = WorldMap() }
 
     private(set) var tiles: [Tile]
 
@@ -97,10 +112,16 @@ final class WorldMap {
 
     // MARK: Modifiche persistenti
 
+    var floorAround: Tile { Content.regionId == "region2" ? .basalt : .stoneFloor }
+
     func applyFlags(_ save: SaveData) {
-        let open = save.has("gate_open")
-        for g in Content.gateTiles { set(g.x, g.y, open ? .stoneFloor : .bossGate) }
-        let defeated = save.has("boss_defeated")
-        for m in Content.mistTiles { set(m.x, m.y, defeated ? .stoneFloor : .mistWall) }
+        let open = save.has(Content.gateFlag)
+        for g in Content.gateTiles { set(g.x, g.y, open ? floorAround : .bossGate) }
+        let defeated = save.has(Content.bossFlag)
+        for m in Content.mistTiles { set(m.x, m.y, defeated ? floorAround : .mistWall) }
+        for l in Content.levers {
+            let pulled = save.has(l.id)
+            for g in l.gates { set(g.x, g.y, pulled ? .mineFloor : .mineGate) }
+        }
     }
 }

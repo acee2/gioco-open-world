@@ -42,6 +42,10 @@ final class HUD: SKNode {
     private let staminaBG = SKSpriteNode(color: SKColor(white: 0, alpha: 0.5), size: CGSize(width: 90, height: 6))
     private let staminaBar = SKSpriteNode(color: SKColor(red: 0.55, green: 0.82, blue: 0.5, alpha: 1), size: CGSize(width: 90, height: 6))
     private let buffLabel = makeLabel("", size: 12, color: UIStyle.rune, align: .left)
+    private let warmBG = SKSpriteNode(color: SKColor(white: 0, alpha: 0.5), size: CGSize(width: 90, height: 6))
+    private let warmBar = SKSpriteNode(color: SKColor(red: 1, green: 0.62, blue: 0.3, alpha: 1), size: CGSize(width: 90, height: 6))
+    private let warmIcon = makeLabel("❄", size: 11, color: SKColor(red: 0.75, green: 0.88, blue: 1, alpha: 1))
+    private let snowIcon = SKSpriteNode(texture: Art.snowball)
     private let messageBG = SKShapeNode(rectOf: CGSize(width: 10, height: 10), cornerRadius: 8)
     private let messageLabel = makeLabel("", size: 15)
     private let toastLabel = makeLabel("", size: 24, color: UIStyle.text, font: UIStyle.titleFont)
@@ -89,6 +93,16 @@ final class HUD: SKNode {
         staminaBar.anchorPoint = CGPoint(x: 0, y: 0.5)
         staminaBG.anchorPoint = CGPoint(x: 0, y: 0.5)
         staminaBG.addChild(staminaBar)
+        warmBar.anchorPoint = CGPoint(x: 0, y: 0.5)
+        warmBG.anchorPoint = CGPoint(x: 0, y: 0.5)
+        warmBG.addChild(warmBar)
+        warmIcon.position = CGPoint(x: 98, y: 0)
+        warmBG.addChild(warmIcon)
+        warmBG.isHidden = true
+        controls.addChild(warmBG)
+        snowIcon.size = CGSize(width: 18, height: 18)
+        snowIcon.isHidden = true
+        controls.addChild(snowIcon)
 
         messageBG.fillColor = UIStyle.panel
         messageBG.strokeColor = UIStyle.border.withAlphaComponent(0.6)
@@ -191,6 +205,7 @@ final class HUD: SKNode {
         arrowIcon.position = CGPoint(x: l + 76, y: h - 62)
         arrowLabel.position = CGPoint(x: l + 88, y: h - 62)
         staminaBG.position = CGPoint(x: l + 4, y: h - 42)
+        warmBG.position = CGPoint(x: l + 4, y: h - 50)
         buffLabel.position = CGPoint(x: l + 4, y: h - 82)
         compass.position = CGPoint(x: l + 22, y: h - 112)
         messageBG.position = CGPoint(x: 0, y: h - 34)
@@ -273,6 +288,18 @@ final class HUD: SKNode {
             n.alpha = 0
             n.run(.sequence([.fadeIn(withDuration: 0.5), .wait(forDuration: 2.2), .fadeOut(withDuration: 0.8)]))
         }
+    }
+
+    func setWarmth(_ w: CGFloat?, carryingSnow: Bool) {
+        if let w = w {
+            warmBG.isHidden = false
+            warmBar.size.width = 90 * max(0, min(1, w / 100))
+            warmBar.color = w < 25 ? SKColor(red: 0.6, green: 0.8, blue: 1, alpha: 1) : SKColor(red: 1, green: 0.62, blue: 0.3, alpha: 1)
+        } else {
+            warmBG.isHidden = true
+        }
+        snowIcon.isHidden = !carryingSnow
+        if let a = btns.first(where: { $0.id == .attack }) { snowIcon.position = a.node.position + CGPoint(x: 0, y: 50) }
     }
 
     func setCompass(angle: CGFloat?, distance: Int) {

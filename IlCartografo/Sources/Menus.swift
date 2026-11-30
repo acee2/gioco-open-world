@@ -1,6 +1,6 @@
 import SpriteKit
 
-enum Shop { case lia, bruno }
+enum Shop { case lia, bruno, greta }
 
 extension GameScene {
 
@@ -47,7 +47,7 @@ extension GameScene {
     // MARK: - Mappa
 
     func openMap(focus: XY? = nil) {
-        let p = panel(L.t("Mappa di Brumafonda", "Map of Mistvale"), w: 700, h: 380)
+        let p = panel(L.t("Mappa: ", "Map: ") + Region.current.displayName, w: 700, h: 380)
         let canvas = PixelCanvas(MW, MH, fill: RGBA(0x2a2433))
         for y in 0..<MH {
             for x in 0..<MW {
@@ -234,9 +234,9 @@ extension GameScene {
     // MARK: - Inventario
 
     func openInventory() {
-        let p = panel(L.t("Inventario", "Inventory"), w: 680, h: 370)
-        let colW = (p.panelSize.width - 44) / 3
-        let headers = [L.t("Armi", "Weapons"), L.t("Strumenti", "Tools"), L.t("Pozioni", "Potions")]
+        let p = panel(L.t("Inventario", "Inventory"), w: 800, h: 370)
+        let colW = (p.panelSize.width - 44) / 4
+        let headers = [L.t("Armi", "Weapons"), L.t("Strumenti", "Tools"), L.t("Tesori", "Treasures"), L.t("Pozioni", "Potions")]
         for (i, h) in headers.enumerated() {
             let l = makeLabel(h, size: 14, color: UIStyle.accent, font: UIStyle.fontBold, align: .left)
             l.position = CGPoint(x: p.left + CGFloat(i) * colW, y: p.top)
@@ -258,8 +258,8 @@ extension GameScene {
             s2.position = CGPoint(x: x + 34, y: y - 9)
             p.content.addChild(s2)
         }
-        let swords = [L.t("Bastone", "Stick"), L.t("Spada di ferro", "Iron sword"), L.t("Lama Temprata", "Tempered Blade")]
-        let lvl = max(0, min(2, save.swordLevel))
+        let swords = [L.t("Bastone", "Stick"), L.t("Spada di ferro", "Iron sword"), L.t("Lama Temprata", "Tempered Blade"), L.t("Lama di Brace", "Ember Blade")]
+        let lvl = max(0, min(3, save.swordLevel))
         row(0, 0, icon: Art.icons["sword\(lvl)"], text: swords[lvl], sub: L.t("Danno \(lvl + 1)", "Damage \(lvl + 1)"), owned: true)
         row(0, 1, icon: Art.icons["bow"], text: itemName("item_bow"), sub: L.t("Frecce: \(save.arrows)", "Arrows: \(save.arrows)"), owned: save.has("item_bow"))
         row(0, 2, icon: Art.icons["shield"], text: itemName("item_shield"), sub: L.t("Tieni premuto per parare", "Hold to block"), owned: save.has("item_shield"))
@@ -274,8 +274,18 @@ extension GameScene {
         for (i, t) in tools.enumerated() {
             row(1, i, icon: Art.icons[t.0], text: itemName(t.1), sub: t.2, owned: save.has(t.1))
         }
-        let pages = (save.has("item_page1") ? 1 : 0) + (save.has("item_page2") ? 1 : 0)
-        row(1, 4, icon: Art.icons["page"], text: L.t("Pagine del diario", "Journal pages"), sub: "\(pages)/2", owned: pages > 0)
+        let extra: [(String, String, String)] = [
+            ("hook", "item_hook", L.t("Attraversa i crepacci", "Cross crevasses")),
+            ("cloak", "item_cloak", L.t("Dimezza il freddo", "Halves the cold")),
+            ("ember", "item_ember", L.t("Apre la Fornace", "Opens the Furnace")),
+        ]
+        for (i, t) in extra.enumerated() {
+            row(2, i, icon: Art.icons[t.0], text: itemName(t.1), sub: t.2, owned: save.has(t.1))
+        }
+        let pages = (1...4).filter { save.has("item_page\($0)") }.count
+        row(2, 3, icon: Art.icons["page"], text: L.t("Pagine del diario", "Journal pages"), sub: "\(pages)/4", owned: pages > 0)
+        let crystals = (1...3).filter { save.has("crystal_\($0)") }.count
+        row(2, 4, icon: Art.icons["crystal"], text: L.t("Cristalli di brina", "Frost crystals"), sub: "\(crystals)/3", owned: crystals > 0 || save.has("q_teo_done"))
 
         for (i, k) in PotionKind.allCases.enumerated() {
             let n = save.potionCount(k)
@@ -288,7 +298,7 @@ extension GameScene {
                 self.openInventory()
             }
             b.enabled = n > 0
-            b.position = CGPoint(x: p.left + 2 * colW + (colW - 8) / 2, y: p.top - 34 - CGFloat(i) * 42)
+            b.position = CGPoint(x: p.left + 3 * colW + (colW - 8) / 2, y: p.top - 34 - CGFloat(i) * 42)
             p.addButton(b, to: p.content)
         }
         let hint = makeLabel(L.t("Tocca una pozione per metterla nel tasto rapido.", "Tap a potion to put it on the quick button."), size: 11, color: UIStyle.dim)
@@ -453,6 +463,18 @@ extension GameScene {
                                       note: L.t("Hai \(save.potionCount(k))", "You have \(save.potionCount(k))")) { [weak self] in self?.save.addPotion(k, 1) })
             }
             items.append(ShopItem(name: L.t("Frecce ×10", "Arrows ×10"), desc: L.t("Per l'arco", "For the bow"), icon: Art.arrowPickup, price: 10,
+                                  available: save.has("item_bow"), note: save.has("item_bow") ? nil : L.t("Serve un arco", "Needs a bow")) { [weak self] in self?.save.arrows += 10 })
+        case .greta:
+            title = L.t("Cucina di Greta", "Greta's Kitchen")
+            items.append(ShopItem(name: PotionKind.soup.name, desc: PotionKind.soup.desc, icon: Art.icons["potion_soup"], price: PotionKind.soup.price, available: true,
+                                  note: L.t("Hai \(save.potionCount(.soup))", "You have \(save.potionCount(.soup))")) { [weak self] in self?.save.addPotion(.soup, 1) })
+            items.append(ShopItem(name: itemName("item_cloak"), desc: L.t("Il freddo ti colpisce la metà", "The cold hits you half as hard"), icon: Art.icons["cloak"], price: 60,
+                                  available: !save.has("item_cloak"), note: save.has("item_cloak") ? L.t("Posseduto", "Owned") : nil) { [weak self] in self?.save.set("item_cloak") })
+            for k in [PotionKind.heal, .ward] {
+                items.append(ShopItem(name: k.name, desc: k.desc, icon: Art.icons["potion_" + k.rawValue], price: k.price + 5, available: true,
+                                      note: L.t("Hai \(save.potionCount(k))", "You have \(save.potionCount(k))")) { [weak self] in self?.save.addPotion(k, 1) })
+            }
+            items.append(ShopItem(name: L.t("Frecce ×10", "Arrows ×10"), desc: L.t("Per l'arco", "For the bow"), icon: Art.arrowPickup, price: 12,
                                   available: save.has("item_bow"), note: save.has("item_bow") ? nil : L.t("Serve un arco", "Needs a bow")) { [weak self] in self?.save.arrows += 10 })
         case .bruno:
             title = L.t("Forgia di Bruno", "Bruno's Forge")

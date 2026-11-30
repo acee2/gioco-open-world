@@ -1,0 +1,830 @@
+{
+ "format": 1,
+ "id": "region2",
+ "name": {
+  "it": "Montagne di Cenere",
+  "en": "Ash Mountains"
+ },
+ "width": 128,
+ "height": 112,
+ "legend": {
+  ".": "grass",
+  ",": "flowers",
+  "\"": "tallGrass",
+  "T": "tree",
+  "=": "path",
+  "~": "water",
+  "-": "shallow",
+  ":": "sand",
+  "%": "swamp",
+  "Y": "deadTree",
+  "o": "rock",
+  "#": "cliff",
+  "H": "ropeAnchor",
+  "_": "caveFloor",
+  "X": "caveWall",
+  "A": "caveEntrance",
+  "+": "ruinsFloor",
+  "W": "ruinsWall",
+  "*": "stoneFloor",
+  "h": "houseWall",
+  "R": "roof",
+  "D": "door",
+  "f": "fence",
+  "b": "bridge",
+  "M": "mistWall",
+  "G": "bossGate",
+  "s": "snow",
+  "P": "snowTree",
+  "k": "basalt",
+  "L": "lava",
+  "V": "chasm",
+  "I": "grapplePost",
+  "m": "mineFloor",
+  "Q": "mineWall",
+  "r": "rail",
+  "B": "ropeBridge",
+  "g": "mineGate"
+ },
+ "rows": [
+  "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo=ooooooooooooooooooooooooooooooo",
+  "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo=ooooooooooooooooooooooooooooooo",
+  "ooQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQooooooooooooooooooooooooooooooooooooooo=ooooooooooooooooooooooooooooooo",
+  "ooQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQooooooooooooooooooooooooooooooooooooooo=ooooooooooooooooooooooooooooooo",
+  "ooQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQkkkksssssssssssokkkkkkkkkoooooooooooooo=oooooooooooooooosssssssssssosoo",
+  "ooQQQQmmmmmmmmmmmmmQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQsPossssssssssssssskkkssssooooooooooooooMoooooooooooooooosssssssosssssoo",
+  "ooQQQQmmmmmmmmmmmmmQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQPsssossssssssssssssssssssooooooooooooooMoooooooooooooooosssssssssssssoo",
+  "ooQQQQmmmmmmmmmmmmmQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQssssssPssssssPsssosssksssooooooooooooooMoooooooooooooooosssssssssssssoo",
+  "ooQQQQmmmmmmmmmmmmmQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQsssssssssskosssPssssssssssssssssoooookkkkkooooosssssossssssssssssssssoo",
+  "ooQQQQmmmmmmmmmmmmmQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQsssssssssskkksssssssssssossssssoosskkkkkkkkkssoossssssssssssVVVsssssPoo",
+  "ooQQQQmmmmmmmmmmmmmQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQkkkssssosokkksssPssssssssssssssooskkkkkkkkkkksoosssssssssssVVsVVsssssoo",
+  "ooQQQQmmmmmmmmmmmmmQQQQQQQQQQQQQQQQQQQQQQQQQQQQQmmmmmmmQQkkk==sssskkkkkksssssssssssssssoookkkkkkLkkkkkkooosssssssssVVsssVVsssooo",
+  "ooQQQQmmmmLmmmmmmmmQQQQQQQQQQQQQQQmmmmmmmmmmmmmQmmmmmmmQQkkk==sooskkkkkkssPssssssssssssoookkkkkkkkkkkkkooosssssssssVsssssVssssoo",
+  "ooQQQQmmmmmmmmmmmmmVVVVVVVVVVVVVVVmmmmmmmmmmmmmQmmmmmmmQQkks==sssssskkkkssssssssssssssoookkkkkkkkkkkkkkkooossssssssVVIssVVssssoo",
+  "ooQQQQmmmmmmmmmmmmmVVVVVVVVVVVVVVVmmmmmmmmmmmmmQmmmmmmmQQkks==ssssookkkoPsssssssssssssoookkkkkkkkkkkkkkkooosssssssssVVsVVsssssoo",
+  "ooQQQQmmmmmmmmmmmmmrrrrrrrrrrrrrrrmmmmmmmmmmmmmgmmmmmmmQQkks==ssssssskkkssssssssssssssoookkkLkkkkkkkLkkkooosossssssssVVVssssssoo",
+  "ooQQQQmmmmmmmmmmmmmVVVVVVVVVVVVVVVmmmmmmmmmmLmmQmmmmmmmQQkks==ssssssssssssssssssssssssoookkkkkkkkkkkkkkkooosssssssssos==ssssssoo",
+  "ooQQQQmmmmmmmmmmmmmVVVVVVVVVVVVVVVmmmmmmmmmmmmmQmmmmmmmQQkkk==ssssssssssssssssssssssssoookkkkkkkkkkkkkkkooossosssossss=Iossssooo",
+  "ooQQQQmmmmmmmmmmmmmQQQQQQQQQQQQQQQmmmmmmmmmmmmmQmmmmmmmQQkkk=====sssssososssssssssssPssoookkkkkkkkkkkkkooossssssssssss==ssssssoo",
+  "ooQQQQmmmmmmmmmmmmmQQQQQQQQQQQQQQQQQQQQmmmQQQQQQmmmmmmmQQkkk=====ossosossssssskkPssssssoookkkkkkkkkkkkkooosoPossssssss==ssssssoo",
+  "ooQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQmmmQQQQQQQQQQQQQQQkkkkks===ssssssssssoskkssssssssooskkkkkkkkkkksoossossssssssss==ssssssoo",
+  "ooQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQmmmQQQQQQQQQQQQQQQskkkkk===ssssssosssskkokssssosPoosskkkkkkkkkssoosssssssssssss==sPssssoo",
+  "ooQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQmmmQQQQQQQQQQQQQQQskkkkss==sssssssssssskkssssssPssoooookkkkkooooosssssossssssss==ssssssoo",
+  "ooQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQmmmQQQQQQQQQQQQQQQkkkksss==ssssssssssssssssssssssssooooooGoooooosssssssssssssss==ssssssoo",
+  "ooQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQmmmQQQQQQQQQQQQQQQkksssss==osssssosssssssssssssssosssooooGoooosssssssssssssssss==ssssssoo",
+  "ooQmmmmmmQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQmmmQQQQQQQQQQQQQQQkksssss==sssssossssssssssssssssssssssoo==osPsssssosssPPskssso==kkssssoo",
+  "ooQmmmmmmQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQmmmQQQQQQQQQQQQQQQsssssss==sssssssssosssssssossssssssssss===sssPssssssssskkkkss==kkkkksoo",
+  "ooQmmmmmmQQQQQQQQQQQmmmmmmmQQQQQQQQQQQQQgQQQQQQQQQQQQQQQQssPssos==ssssssssssssssssssssosssssssss===sssssPssssssskkkkss==kkkkksoo",
+  "ooQmmmmmmVVVVVVVVVVVmmmmmmmQQQQQQQQQmmmmmmmmmQQQQQQQQQQQQsssssso==sssssssssssosssosssssssssssssss==ssssssssssssskkkkss==kkkkksoo",
+  "ooQmmmmmmVVVVVVVVVVVmmmmmmmQQQQQQQQQmmmmmmmmmQQQQQQQQQQQQsssssss==sssssssssssosoossssssssssssssss==ssssssssssssskkkkss==kkssssoo",
+  "ooQmmmmmmrrrrrrrrrrrmmmmmmmmmmmmmmmmmmmmmmmmmQQQQQQQQQQQQsssoskk===osssssssssssssssosssssosssssss===ssssssssosskkkkkos==ssssssoo",
+  "ooQmmmmmmVVVVVVVVVVVmmLmmmmmmmmmmmmmmmmmmmmmmQQQQQQQQQQQQssssskk===ssssssPsskksssssssPsssosssssss===ssssssssskkkokkkks==ssossooo",
+  "ooQmmmmmmVVVVVVVVVVVmmmmmmmQQQQQQQQQmmmmmmmmmQQQQQQQQQQQQssssskPk==sssssssPkokkssssssssssssssssPss===ssssssookkkkkkkkk==osssssoo",
+  "ooQmmmmmmQQQQQQQQQQQmmmmmmmQQQQQQQQQmmmmmmmmmQQQQQQQQQQQQssskksss==sssPsssskkkkkksssssssssosssssss===ssssskkkskkkkkkk===ssssssoo",
+  "ooQmmmmmmQQQQQQQQQQQQQQQQQQQQQQQQQQQmmmmmmmmmQQQQQQQQQQQQsskkksss==sosssssskkkkkPkkssssssssososssss==sssskkkkkskkkkkk===ksssssoo",
+  "ooQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQAQQQQQQQQQQQQQQQQsskkksss==ssssssoskkkkkkkkssssosssssssssss==sssoskkkkskkkkkk==kkssssooo",
+  "ookokPsssssssosssoskkkkkosososssssssssk===kskkkkkksssssssosskkkks===ssssssskkkkkkssossssssssssossss==ssssssssssskkkks==kPsssssoo",
+  "oosokkkkosssssssosskkkkkssssssssskksso====sssskkkkkssssssssskkkkk=====sssskkkkkksssssssssssssssssss==sssssossssskkks===kkkssssoo",
+  "oosskkkkkssPssssssskkkkksssssskkkkkos====ksssosssssssssssoskkkkkos====Pssskkkkkkssssossssssssssssks==sssssssssssokks===kkkksskoo",
+  "oosskkkkksssssssssskkkkkkPkkkPkkkkkk====ssssssssssssssssssskkkkkksss===ssskPkkPksssssssssssssssskoo==ssssssssssskkk===sskkssskoo",
+  "oosskkkk===ssssssskkkkokkkkkkkokkkk====ssssssssossssssssssskkkokkkss===ossskkkkssssssssssssssssskkk==sssssssssssPs====ssssssssoo",
+  "oosskkkk========sskPkkkkokkkkkk=======sosssssssossssssssssskkkkPkkkss==sssskkkkssPsssssosssssosskkk==ossPssssssks====ssskssssooo",
+  "oosskokkk=======sskkkkkkkkkkkok======ssssssssssssssssssssPsokkkkkkkss==sssskkkksssssssssssssPsssokk==kssssssss======ssssssssssoo",
+  "oosskkksssssss===============kk==kkkkksssosossssssssssossssssskkkksss===sssssksssssssssssssssssosko===osssssss=====sosssssosssoo",
+  "ookkkssssssoss===================sskkkssssssssssPsssssssssssPsskkssss===ssosssssssssosssssoossosPss===ssssssss==ssssssssssssosoo",
+  "ookssssssssskkkssskkokkkkss=======sssssssssssssssssssossssssssssssssss==ssssssssssssssPsssssssssssss============ssssssssssosssoo",
+  "ooosssssssoskkksssskPkkkssssoss============================================sssssssskkoPsssssssssssss============sssssssossosssoo",
+  "oosssssssssskkkkkkskkssssssossos=======================================================================ssssssssssossssssssssssoo",
+  "ooPssssssssskkkkoksokssssPssssPPsss==IsosssssssskkkkssssssssPssssssssssss============================Isssssssssssssosssossssssoo",
+  "oossssssssssskksksssssssssssssssssssssssssssssssskkkssssssssssssssssssssssssssssssskkkssssssssssssssssssssssssssssssskksssssssoo",
+  "ooVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVoo",
+  "ooVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVIVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVoo",
+  "ooVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVsssVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVoo",
+  "ooVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVoo",
+  "ooVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVBBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVoo",
+  "oossssssssssssssssssskkkkksssssssss===kkkkkkssssssssssssssssssss==sssss===========ssssssskkkkssskkks==ssssssssssssssssssssssssoo",
+  "oosskosssssssssssssssskokkksssssso=I==kkkkPkksssssssssssssssssss==sss============IssssssoksksssskPsI==ssssssssssssossssossssssoo",
+  "oossssssssssssskssssosssssossssss====sssssskssssssssssssssssssss==sss====ssssssssskkkkkkkkkkkkkkkkkk===kkkLLkkkkkLkkkkkkkkkkkLoo",
+  "ooPPssskssssssssskssssskssksskss====ksoossskskssssssssssssssssss=======ssssssssssskkkkkkkkkkkkkkLkkk===kkkkLLLkkLkkkkkkkkkkkkLoo",
+  "oosssskssssossssssssssosssosssss===sssssksksssssssssssssosssssss=======ssssssssssskkkkkkkkkkkkkkLkkkk==kkkkkLLLLkkkkokkkLkkkkkoo",
+  "oosPsksssksssskosossssssssskss====sssssssksssssssssssssskossssss===ssssskssskkokskkkkokkkkkkkkkkkkkkk===kkkkkkkLkkkkkkkkkkkkkkoo",
+  "oossskssssksskosskssssss==========ksskssssosssPPsssssssskkksssss==sssPkkkkkkkkkkkkkkkkkkkkkkkkkLkkkkk===kkkokkkkLkkLkkkkkkkkkkoo",
+  "oossksssskssssosssssssss========sksssssssossossssssssskkkkPsssss==ssokkkkkkkkkkkkkkkkkkkkkkkkkLkkkkkok==kokkkkkkkkLkkkkkkkkkkkoo",
+  "oosssssskosskksssosssssss====ssssskssssssssosssPssssskkkkkksssPs==ssskkkkkkkkkkkkkkkkkkkkkkkkLLokkkkkk===kkkkkkkkkkLkkkkkkkkkkoo",
+  "oosssokksskssssssskssosks====kssosksksskskssssssssssskkPkkksssss==ssssskkkkkkkkksskkkLkkkkkkkLLkkkkkkk===kkkkkkkkkkLkkkkkkkkkkoo",
+  "oossssosssossksssskssssosss==ssssssosssksssssssssssssskkkkksssss==sssoskkkkkkkkssskkkkkkkkkkkLkkkkkkkkk==LkkkokkkkkLkokkkkLkkkoo",
+  "oosssssssksskssssossksskkss==ssksskssssskssssssssssssssskkksssss==PssskkkkkkkkkssskkokkkkkkkkLkkkkkkkkk==kkkkkkkkkkLkkkkkkkkkkoo",
+  "oosskssssosssssssssskssssss==sssskssskksosssssssssssssssssssssss==sssoskkkkkkksPsskkkkkkkkkkLLkkkkkkkok==kkk==kkkkkLLkkkkkkkkkoo",
+  "oosssssssskksssskssksssssks==ssssssssksssssssssssssossPPssssssss==ssssssssskkksssskkkkkkkLkLkLkkkkkkkkk==koL==kkkkkLkkkkkkkkkkoo",
+  "ooksssksssksoksskssosssssss==sssksssssosossssosssssssossssssssss==ssssssssskkksssskkkkkkkkkkkkLkkkkkkok==LLLB=kkkkLkkkkkkkkkkkoo",
+  "ooPsossssssssssssssskssssss==ksskssssskssskssssssssssPssPsssssss==sssksssskkPksssskkLkkkkkkkkkkkLLkkkkk==LLLB=kLkkLkkkkkkkkokkoo",
+  "ooksssossssokssksssssssssss==sRRRRsssssksssossssssssssssssPsssss==sskkkssssssssssskkkkkkkkLkkkkkkkLLkkk==LLL==LLLkokkLkkkkkkkkoo",
+  "oosssssksskssssssskssksksss===RRRRkssosskssssssssssssssssssssssP==sskkkkkkssssssssLkkkkkkoLkkkkkkkkkLko==BBLBBkokokkoLkkkkkkokoo",
+  "oosssssssssssssssssskssssks===hhDhkssssssskssssssssssssossssssss==sskkkkksssssssssLLkkkkkkLkkkkkkkkokLLBBBBL==kkkkkkkLkkkkkkkkoo",
+  "oossskssosssosskssosskksssss======ssssssssssssssssssssssssssssss==sPskkksssssssssskkLLkkkkkkkkkkkkokkkkko==k==kokkkkLLkkkkkkkkoo",
+  "oosssssssPPPPPPPPPPPPsssskkk======sskskkssssssssssssssssssPssssP==sssssssssssssssskkLkLLkkkkkkokkkkkkkkkk==k==kkkkokLLkkokkkkkoo",
+  "oossssossPPPPPPPPPPPPPsssssP=====Psskkkkkksssssssssssssskkksssss==ssssssssssssPssskkkkkkLkkkkkkkkLkkkkkkk==k==kkkkkLLLLkkkokkkoo",
+  "oosssssssPPPPPPPPPPPPPsssssP====PPskPkkPkksssosssssssssPkkkkksss==ssssPssPssossssskkkkkkLLLkkkkkkkLLLkkkk==k==kkkkkkkLLkkokkkkoo",
+  "oosssssssPPPPPPPPPPPPPssssPP==PPPkskkkkPPPPPsssssssssPsokkkkksss==ssssssssssssssssLkkkkkkkkLkkkkkLkkkLkkk=====kkkkLkoLLokkkkkkoo",
+  "ooPPssssPPPPPPPPPPsssPPPPPPP==kPPksssskPPPPPPsssssssssskkkkkkkPs==sPsssssssssossssLLLkkkkkkkkLkkLkkkkkkkk=====kkkkokkLkkkkkkkLoo",
+  "ooPPssssssPPPPPssssossPPPPPk==kPPkssssPPPPPPPssssssssssssPksskss==sssssssssssssssskkkLkkkkkkkkkokLokkkLkkk==kkkkkLkkkkkkkkLLkkoo",
+  "ooPPssssssPPPPPPssssssPPPPP===kPPkssssPPPPPPPPPsPsssssPsskksskss==ssssssssssssPsssokkLkkkLokkkkkkkokkkkLLL==kLkkkLkkkkLkkkLkokoo",
+  "ooPPPsssssPPPPPPssssPsPPPP====kkPkssssPPPPPPPPPPssssssssssssssss==ssPPsssssssssssskkkLokkkkkkkkkkkkkkkkkokBBkoLkkLkkkkLkkLkkkooo",
+  "ooPsssssPPPPPPPPssssPPPPPP===ssssssssssPPPPPPPPPssssssssssssssss==sssssssssssssssskkkLokkkkkkkkkkkkkkkkkkk==kkkLkkLLLLLLLkkkkkoo",
+  "ooPPssssssPPPPPPsssPPPPs====sssPsskksssPPPPPPPPPssssssksPsssssss==ssssssssossosssskkkLkkkokkkkkkkkkkkkkk====kkkkLkkkkkkLkkkkkkoo",
+  "ooPPssssssPPPPPPPsPPPPPs====sssPsssssssPPPPPPPPPssssssksssssssss==ssssssssssssskkkkkkLkkkkkkkkkkkkkokkkk====kkkLkkkkkkLkkkkkkkoo",
+  "ooPPssssssPPPPPPPPsPP========sssssssssssPPPPPPPPssssssssssssssss==ssssssssssssskkkkkkLkkkkkkkkkkkkokkkk===kkkkkLLkkokkLkkkkkkkoo",
+  "ooPPssssssPPPPPP=============sssssssssssPPPPPPPPsssssPssssssssss==ssssssssssssssskLkkLkkkkkkkkkokkLkkL====kkkkkkLLLLLLkkkkkkkkoo",
+  "ooPPssssssPPPPP========PPPP====ssssssssssPPPPPPPkkssRRRRRRssssssssssssRRRRRRssssskLLLkkkkkkkkkkkkkkk======LLLLkkkkLLLkkkkkkkLLoo",
+  "ooPPssssssPPPPP===sssPPPPPP=====sssssssskPPPPPPPkkssRRRRRRssssssssssssRRRRRRssssskkkkkkkkkkLLLLLkkkk=========kkkkkkkkkkokkkkkkoo",
+  "ooPPssssss=======sssssPPPPPPP==============PPkkPssssRRRRRRssssssssssssRRRRRRsssssskkokkkkkkkLkkLLkk===kk=B====Lkkkkkkkkkkkkkkkoo",
+  "ooPPssssss=======ssssPPPPPPPPP==============kkkssPsshhhDhhsssssssssssshhhDhhssssPskkkkkLLLLLkkkLkk====kLkLk====Lkkkkkkokkkkkkkoo",
+  "ooPPksssssss===ssssssPPPPPPPPPPkksskkkkks================ss***********ssssssssssoskkkkLLkkkkkkkkk====okLLkkk=======kkkkkkkkLkkoo",
+  "oossPPPsssss===ssssssPPPPPPPPPPkkkkkkkkkks=================***********ssssssssssssLkkkLLkkkkkkkL====kkkLkkkkk====B=BkkkkkkkkLLoo",
+  "oosPPPPssssss==sssssPPPPPPPPPPPkkkkkkkkksssskkkksssssss=====**********============B====B==B=====B==kkokLkkkkkkkkkB===kkkkLkkLLoo",
+  "oossPPPkkkkss==sssssPPPPPPPPPPskkkkkkkkkkkskkkokkssssssss===**********=============B==B====B===B==kkkkkLkkkkkkkkkL=====kkkkLLLoo",
+  "oosssPPkkssss==sssPPPPPPPssssssskkkkkkkkkkoksssPkssssssssss***********sssssssssskskkkkLkkkkkkkkLkkLkkkkkLLLLLokkkLk====kkLLLkkoo",
+  "oosssssssssssVVVPPPPPPPPsssssssskkkkkkkkkssssPPPsssssssssss***********sssssssssssskkkkkkkkkkkkkLkkkkkkkkkkkkkLLkkLkkk==Bkkkkkkoo",
+  "oossssssssssVVsVVPPPPPsssssssssskkskkssssssssPPPsssssssssss*****==****sssssssssssskkLkkkkkkkkkkLkkkkkkkkkkkkkkkoLLkkk=B==kkkkkoo",
+  "oosssssssssVVsssVVPPPPssssssssskkksssssssssssPPPsssssssssss*****==****sssssssssssskkkkkkkkkkkkkLkokkkkkkkkokkkkkkkkkkL====kkkkoo",
+  "oosssssssssVsssssVPPPsssssssssskkssssssssssssPPPssssssssssssssss==sssssssssssssssskkkLLkkkkkkkLkkkkkkkkkkkkokkkkkkkkkkL====kkkoo",
+  "ooksssssssPVVIssVVPPPsssssssskkkkssssPsssssssssPssssssssssssssss==ssssssRRRRRsssPskkkLLLLLkkLLkkkkkkkkkkkkkkkkkkkkkkkkLLB==kkkoo",
+  "ooksssssssPPVVsVVssssssPssoskkkkksssPPPssssssssPssssssssssssssss==ssssssRRRRRssssskkLkkkLkkkkkLkkkkkkokkkkkkkkkkkkkkkLLkkLkkkkoo",
+  "ookssPPPPPPPPVVVssssssssssssPkkkkssPPPPPsssssssPssssssssssssssss==ssssssRRRRRssssskLLkkkLkkkkkLkookkkkkkkkkokkkkkkkkoLLkkLkkkkoo",
+  "ooksPPPPPPPPPP==ssssssssssPPPPPkooPPPPPPssssssPPssssssssssssssss==sssssshhDhhsssssLLkkkkLkkkkkokkkkkokkkkkkkkkkkkkkkLkLLLLkkkkoo",
+  "oossPPPPPPPPPPPIsssssssssPPPPPPkPPPPPPPPsssssPPPosssssssssssssss==sssssssssssssssskkkkkkkkkkkkkkkokkkkkkkkkkkkkkkkLkkkkLLkkLkkoo",
+  "oossPPPPPPPPPPsssssssskkkPPPPPkkPPPPPPPPsssssPPPssssssssssssssss==ssssssPssssPsssPkkLokkkkokkkkkkkkkkkkkkkkkkkkkkkkkkokkkkkkkkoo",
+  "oossPPPPPPPPPPsssssssskkkPPPkkkkkPPPPPPsssssssPPssssssssssssssss==sssssssssskkkkkkkkkLkkLkkkkkkkkLkkkkkkkkkkkkkokokkkkkkkkkkkkoo",
+  "oosssssssssssssssssssskkkkkkkkkkkssssssssssPssssssssssssssssssss==sssssssssskkkkkksssssssossssssssssssssssskksssskkkksssssssssoo",
+  "oossssssssssssssssssssssPkkkkkkkkkssssssssssssPssPssssssssssssss==sssssssssssPssssssssssssssssssossssssssssssssssPssssssssssssoo",
+  "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo==oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+  "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo==oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+ ],
+ "spawn": [
+  64,
+  3
+ ],
+ "points": {
+  "bossCenter": [
+   96,
+   96
+  ],
+  "gate": [
+   96,
+   87
+  ],
+  "caveEntrance": [
+   40,
+   74
+  ],
+  "caveInside": [
+   40,
+   78
+  ],
+  "hookWest": [
+   36,
+   56
+  ],
+  "bridge": [
+   64,
+   55
+  ]
+ },
+ "gateTiles": [
+  [
+   96,
+   87
+  ],
+  [
+   96,
+   88
+  ]
+ ],
+ "mistTiles": [
+  [
+   96,
+   104
+  ],
+  [
+   96,
+   105
+  ],
+  [
+   96,
+   106
+  ]
+ ],
+ "boss": {
+  "kind": "furnace",
+  "center": [
+   96,
+   96
+  ],
+  "flag": "r2_boss_defeated"
+ },
+ "gateItem": "item_ember",
+ "gateFlag": "r2_gate_open",
+ "exits": [
+  {
+   "x": 64,
+   "y": 1,
+   "to": "region1",
+   "tx": 98,
+   "ty": 108
+  },
+  {
+   "x": 96,
+   "y": 110,
+   "to": "region3",
+   "tx": 0,
+   "ty": 0,
+   "requires": "r2_boss_defeated"
+  }
+ ],
+ "notes": [
+  {
+   "id": "item_page3",
+   "x": 15,
+   "y": 100
+  }
+ ],
+ "levers": [
+  {
+   "id": "r2_lever_1",
+   "x": 4,
+   "y": 84,
+   "gates": [
+    [
+     40,
+     84
+    ]
+   ]
+  },
+  {
+   "id": "r2_lever_2",
+   "x": 16,
+   "y": 93,
+   "gates": [
+    [
+     47,
+     96
+    ]
+   ]
+  }
+ ],
+ "carts": [
+  {
+   "id": "r2_cart_1",
+   "a": [
+    20,
+    81
+   ],
+   "b": [
+    8,
+    81
+   ]
+  },
+  {
+   "id": "r2_cart_2",
+   "a": [
+    34,
+    96
+   ],
+   "b": [
+    18,
+    96
+   ]
+  }
+ ],
+ "snowPiles": [
+  [
+   91,
+   91
+  ],
+  [
+   101,
+   91
+  ],
+  [
+   91,
+   101
+  ],
+  [
+   101,
+   101
+  ]
+ ],
+ "npcs": [
+  {
+   "id": "ferruccio",
+   "x": 55,
+   "y": 19,
+   "cloak": "5c4a3a",
+   "shade": "3e3128",
+   "skin": "c8956a",
+   "hair": "8a8a8a",
+   "small": false
+  },
+  {
+   "id": "greta",
+   "x": 73,
+   "y": 19,
+   "cloak": "8a3a3a",
+   "shade": "602828",
+   "skin": "e0b48c",
+   "hair": "c09050",
+   "small": false
+  },
+  {
+   "id": "anselmo",
+   "x": 32,
+   "y": 37,
+   "cloak": "3a5a6a",
+   "shade": "283f4a",
+   "skin": "c89a74",
+   "hair": "e0e0e0",
+   "small": false
+  },
+  {
+   "id": "teo",
+   "x": 66,
+   "y": 11,
+   "cloak": "4a7a4a",
+   "shade": "355a35",
+   "skin": "e8bf98",
+   "hair": "3a2a1a",
+   "small": true
+  }
+ ],
+ "camps": [
+  {
+   "id": "camp_r2_refuge",
+   "x": 64,
+   "y": 16,
+   "it": "Falò del Rifugio",
+   "en": "Refuge Fire"
+  },
+  {
+   "id": "camp_r2_pines",
+   "x": 24,
+   "y": 26,
+   "it": "Falò della Pineta",
+   "en": "Pinewood Fire"
+  },
+  {
+   "id": "camp_r2_lava",
+   "x": 104,
+   "y": 24,
+   "it": "Falò delle Colate",
+   "en": "Lava Fields Fire"
+  },
+  {
+   "id": "camp_r2_ash",
+   "x": 30,
+   "y": 66,
+   "it": "Falò dell'Altopiano di Cenere",
+   "en": "Ash Plateau Fire"
+  },
+  {
+   "id": "camp_r2_furnace",
+   "x": 96,
+   "y": 82,
+   "it": "Falò della Fornace",
+   "en": "Furnace Fire"
+  }
+ ],
+ "views": [
+  {
+   "id": "r2_survey_peak",
+   "x": 24,
+   "y": 50,
+   "it": "Vetta del Vento",
+   "en": "Windy Peak"
+  },
+  {
+   "id": "r2_survey_pines",
+   "x": 10,
+   "y": 20,
+   "it": "Pineta Innevata",
+   "en": "Snowy Pinewood"
+  },
+  {
+   "id": "r2_survey_lava",
+   "x": 108,
+   "y": 44,
+   "it": "Campi di Lava",
+   "en": "Lava Fields"
+  },
+  {
+   "id": "r2_survey_gorge",
+   "x": 70,
+   "y": 65,
+   "it": "Gola dei Crepacci",
+   "en": "Crevasse Gorge"
+  },
+  {
+   "id": "r2_survey_ash",
+   "x": 116,
+   "y": 72,
+   "it": "Altopiano di Cenere",
+   "en": "Ash Plateau"
+  }
+ ],
+ "steles": [
+  {
+   "id": "r2_stele_1",
+   "x": 8,
+   "y": 30,
+   "it": "Prima della cenere qui c'erano frutteti. I minatori dicono che la montagna li ricorda ancora, e che a volte sogna mele.",
+   "en": "Before the ash there were orchards here. The miners say the mountain still remembers them, and sometimes dreams of apples."
+  },
+  {
+   "id": "r2_stele_2",
+   "x": 122,
+   "y": 10,
+   "it": "La lava non distrugge: riscrive. Ogni colata è una pagina nuova sulla stessa montagna.",
+   "en": "Lava does not destroy: it rewrites. Every flow is a new page on the same mountain."
+  },
+  {
+   "id": "r2_stele_3",
+   "x": 60,
+   "y": 100,
+   "it": "Il fuoco dorme dove nessuno lo nomina. Chi lo nomina, lo sveglia.",
+   "en": "Fire sleeps where no one names it. Whoever names it, wakes it."
+  }
+ ],
+ "chests": [
+  {
+   "id": "r2_ember",
+   "x": 10,
+   "y": 104,
+   "loot": [
+    "flag:item_ember"
+   ]
+  },
+  {
+   "id": "r2_blade",
+   "x": 52,
+   "y": 94,
+   "loot": [
+    "sword:3"
+   ]
+  },
+  {
+   "id": "r2_heart",
+   "x": 52,
+   "y": 98,
+   "loot": [
+    "heart",
+    "coins:30"
+   ]
+  },
+  {
+   "id": "r2_mine_coins",
+   "x": 4,
+   "y": 79,
+   "loot": [
+    "coins:35",
+    "potion:heal:1"
+   ]
+  },
+  {
+   "id": "r2_crystal_1",
+   "x": 81,
+   "y": 59,
+   "loot": [
+    "flag:crystal_1"
+   ]
+  },
+  {
+   "id": "r2_crystal_2",
+   "x": 14,
+   "y": 12,
+   "loot": [
+    "flag:crystal_2"
+   ]
+  },
+  {
+   "id": "r2_crystal_3",
+   "x": 118,
+   "y": 100,
+   "loot": [
+    "flag:crystal_3"
+   ]
+  },
+  {
+   "id": "r2_lava_chest",
+   "x": 120,
+   "y": 40,
+   "loot": [
+    "coins:40",
+    "potion:strength:1"
+   ]
+  },
+  {
+   "id": "r2_peak_chest",
+   "x": 8,
+   "y": 52,
+   "loot": [
+    "arrows:15",
+    "potion:speed:1"
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "x": 61,
+   "y": 24,
+   "it": "Rifugio dei Minatori. Nord: la Gola (ponte crollato). Est: Campi di Lava. Ovest: Pineta e Vetta del Vento.",
+   "en": "Miners' Refuge. North: the Gorge (bridge collapsed). East: Lava Fields. West: Pinewood and Windy Peak."
+  },
+  {
+   "x": 62,
+   "y": 54,
+   "it": "Il ponte è crollato. Anselmo, sotto la Vetta del Vento, ha un rampino.",
+   "en": "The bridge has collapsed. Anselmo, below the Windy Peak, has a grappling hook."
+  },
+  {
+   "x": 43,
+   "y": 73,
+   "it": "Miniera Spenta. Chiusa per ordine del Capo Ferruccio.",
+   "en": "Dead Mine. Closed by order of Chief Ferruccio."
+  }
+ ],
+ "spawns": [
+  {
+   "kind": "golem",
+   "x": 60,
+   "y": 70
+  },
+  {
+   "kind": "golem",
+   "x": 80,
+   "y": 92
+  },
+  {
+   "kind": "golem",
+   "x": 110,
+   "y": 80
+  },
+  {
+   "kind": "golem",
+   "x": 72,
+   "y": 102
+  },
+  {
+   "kind": "salamander",
+   "x": 95,
+   "y": 20
+  },
+  {
+   "kind": "salamander",
+   "x": 110,
+   "y": 30
+  },
+  {
+   "kind": "salamander",
+   "x": 118,
+   "y": 14
+  },
+  {
+   "kind": "salamander",
+   "x": 100,
+   "y": 46
+  },
+  {
+   "kind": "crow",
+   "x": 20,
+   "y": 30
+  },
+  {
+   "kind": "crow",
+   "x": 22,
+   "y": 33
+  },
+  {
+   "kind": "crow",
+   "x": 34,
+   "y": 22
+  },
+  {
+   "kind": "crow",
+   "x": 18,
+   "y": 45
+  },
+  {
+   "kind": "crow",
+   "x": 21,
+   "y": 47
+  },
+  {
+   "kind": "crow",
+   "x": 90,
+   "y": 70
+  },
+  {
+   "kind": "crow",
+   "x": 92,
+   "y": 72
+  },
+  {
+   "kind": "miner",
+   "x": 40,
+   "y": 80
+  },
+  {
+   "kind": "miner",
+   "x": 22,
+   "y": 82
+  },
+  {
+   "kind": "miner",
+   "x": 40,
+   "y": 96
+  },
+  {
+   "kind": "miner",
+   "x": 12,
+   "y": 100
+  },
+  {
+   "kind": "miner",
+   "x": 6,
+   "y": 82
+  },
+  {
+   "kind": "wolf",
+   "x": 36,
+   "y": 26
+  },
+  {
+   "kind": "wolf",
+   "x": 12,
+   "y": 32
+  }
+ ],
+ "areas": [
+  {
+   "tag": "mine",
+   "it": "Miniera Spenta",
+   "en": "Dead Mine",
+   "shape": "rect",
+   "x": 0,
+   "y": 76,
+   "w": 57,
+   "h": 36,
+   "warm": true
+  },
+  {
+   "tag": "furnace",
+   "it": "Bocca della Fornace",
+   "en": "Furnace Mouth",
+   "shape": "ellipse",
+   "x": 96,
+   "y": 96,
+   "w": 11,
+   "h": 11,
+   "warm": true
+  },
+  {
+   "tag": "furnace",
+   "it": "Bocca della Fornace",
+   "en": "Furnace Mouth",
+   "shape": "rect",
+   "x": 84,
+   "y": 84,
+   "w": 25,
+   "h": 28,
+   "warm": true
+  },
+  {
+   "tag": "village",
+   "it": "Rifugio dei Minatori",
+   "en": "Miners' Refuge",
+   "shape": "ellipse",
+   "x": 64,
+   "y": 16,
+   "w": 16,
+   "h": 12,
+   "warm": true
+  },
+  {
+   "tag": "gorge",
+   "it": "Gola dei Crepacci",
+   "en": "Crevasse Gorge",
+   "shape": "rect",
+   "x": 0,
+   "y": 55,
+   "w": 128,
+   "h": 8,
+   "cold": true,
+   "wind": true
+  },
+  {
+   "tag": "peak",
+   "it": "Vetta del Vento",
+   "en": "Windy Peak",
+   "shape": "rect",
+   "x": 4,
+   "y": 37,
+   "w": 42,
+   "h": 18,
+   "cold": true,
+   "wind": true
+  },
+  {
+   "tag": "lava",
+   "it": "Campi di Lava",
+   "en": "Lava Fields",
+   "shape": "rect",
+   "x": 82,
+   "y": 4,
+   "w": 44,
+   "h": 51,
+   "warm": true
+  },
+  {
+   "tag": "pines",
+   "it": "Pineta Innevata",
+   "en": "Snowy Pinewood",
+   "shape": "rect",
+   "x": 0,
+   "y": 0,
+   "w": 48,
+   "h": 37,
+   "cold": true
+  },
+  {
+   "tag": "ash",
+   "it": "Altopiano di Cenere",
+   "en": "Ash Plateau",
+   "shape": "rect",
+   "x": 0,
+   "y": 62,
+   "w": 128,
+   "h": 50,
+   "cold": true
+  },
+  {
+   "tag": "slopes",
+   "it": "Pendici di Cenere",
+   "en": "Ash Slopes",
+   "shape": "rect",
+   "x": 0,
+   "y": 0,
+   "w": 128,
+   "h": 112,
+   "cold": true
+  }
+ ],
+ "progression": [
+  {
+   "target": [
+    40,
+    78
+   ],
+   "without": "hook",
+   "note": "miniera solo con il rampino"
+  },
+  {
+   "target": [
+    96,
+    96
+   ],
+   "without": "gate",
+   "note": "arena solo con il Cuore di Brace"
+  },
+  {
+   "target": [
+    81,
+    59
+   ],
+   "without": "hook",
+   "note": "cristallo della gola solo con il rampino"
+  },
+  {
+   "target": [
+    14,
+    12
+   ],
+   "without": "hook",
+   "note": "cristallo della pineta solo con il rampino"
+  },
+  {
+   "target": [
+    118,
+    100
+   ],
+   "without": "hook",
+   "note": "cristallo dell'altopiano solo con il rampino"
+  },
+  {
+   "target": [
+    10,
+    104
+   ],
+   "without": "lever",
+   "note": "Cuore di Brace solo usando le leve"
+  }
+ ]
+}
