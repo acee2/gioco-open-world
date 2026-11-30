@@ -21,7 +21,7 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 - **Boss**: **la Fornace Dormiente**, una montagna con un cuore di brace. Si colpisce raffreddandola con la neve.
 - **Storia**: si scopre che qualcuno sta *cancellando* le terre prima che vengano disegnate.
 
-### Regione III · Costa dei Naufragi
+### Regione III · Costa dei Naufragi ✅ (versione 0.6)
 - **Ambiente**: scogliere sul mare, relitti, grotte marine, un porto sghembo su palafitte.
 - **Meccanica nuova**: **maree**. Ogni ciclo l'acqua sale e scende e la mappa cambia: alcune zone si raggiungono solo con la bassa marea.
 - **Attrezzo**: **maschera da palombaro**, per esplorare zone sottomarine (nuova visuale con luce blu).
@@ -145,7 +145,7 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 | 4 ✅ | Regioni in file di dati + editor + test della mappa | Fatto nella v0.3 |
 | 5 ✅ | Regione II · Montagne di Cenere | Fatto nella v0.4 |
 | 6 ✅ | Attacco caricato, nuove armi, stati, élite, bestiario | Fatto nella v0.5 |
-| 7 | Regione III · Costa dei Naufragi | |
+| 7 ✅ | Regione III · Costa dei Naufragi | Fatto nella v0.6 |
 | 8 | Alchimia, potenziamenti, abilità | Progressione a lungo termine |
 | 9 | Regioni IV e V | |
 | 10 | Regione VI, finali, post-game | Chiusura della storia |

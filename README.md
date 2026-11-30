@@ -19,6 +19,25 @@ Tutta la grafica, la musica e il mondo sono generati nel codice: nessun file di 
 - **Difficoltà** Facile / Normale / Difficile, modificabile anche durante la partita.
 - **Italiano e inglese**, controlli con **joystick virtuale** e **tocco per muoverti** (attivabili nelle impostazioni).
 
+## Novità della versione 0.6: Regione III · Costa dei Naufragi
+
+Dopo la Fornace, prendi il passaggio a nord dell'arena: arrivi sulla **Costa dei Naufragi**. Il sentiero a sud riporta alle Montagne di Cenere.
+
+- **Maree**: ogni 50 secondi la marea cambia. Con la bassa marea le piane di sabbia si scoprono e puoi camminarci; con l'alta tornano mare. In alto a sinistra vedi la marea e quanto manca al cambio.
+- **Vela e vento**: la Capitana Marisa ti dà una vela per il mare aperto. Col vento alle spalle la barca vola, controvento rallenta. La freccia del vento è accanto alla marea.
+- **Immersioni**: con la maschera di Ugo ti immergi dove salgono le bolle. Hai circa 45 secondi d'aria (barra con il cerchio); le sacche d'aria sul fondo la ricaricano.
+- **Relitto della Stella Polare**: dungeon sommerso con leve e pirati fantasma, dove si trova la Bussola.
+- **Nuovi nemici**:
+  - granchi corazzati che nuotano;
+  - sirene, il cui canto confonde i comandi;
+  - pirati fantasma che a tratti diventano incorporei.
+- **Mini-boss**: il Granchio Re sulle piane di marea lascia lo Scudo di conchiglia, che para anche di lato, rimanda indietro proiettili e sfere e protegge dal canto delle sirene.
+- **Boss**: il Leviatano di Sale, da combattere in barca. Si immerge e riemerge dove salgono le bolle: colpiscilo quando è fuori (arco, bastone o lama se è vicino).
+- **Personaggi**: Capitana Marisa (vela, banco con arco e frecce), Ugo il palombaro (maschera), Rina l'esiliata, Pipo (le 3 conchiglie cantanti).
+- **Altro**:
+  - pagine 5 e 6 del diario di Orsino;
+  - 3 Pietre del Sale, la Grotta Marina e 8 scrigni.
+
 ## Novità della versione 0.5: combattimento
 
 - **Attacco caricato**: tieni premuto Attacca finché l'anello attorno al tasto diventa azzurro, poi lascia per un fendente rotante a doppio danno (costa stamina).
