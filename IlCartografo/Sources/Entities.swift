@@ -1,0 +1,270 @@
+import SpriteKit
+
+func depthZ(_ y: CGFloat) -> CGFloat { 10 + (CGFloat(MH * TS) - y) / 100 }
+
+// MARK: - Giocatore
+
+final class Player {
+    let node = SKNode()
+    let sprite = SKSpriteNode(texture: Art.player["down"]![0])
+    let boat = SKSpriteNode(texture: Art.boat)
+    let shield = SKSpriteNode(texture: Art.icons["shield"])
+    let shadow = SKSpriteNode(texture: Art.shadow)
+    var pos: CGPoint
+    var facing: Dir = .down
+    var anim = 0.0
+    var moving = false
+
+    init(pos: CGPoint) {
+        self.pos = pos
+        sprite.anchorPoint = CGPoint(x: 0.5, y: 0)
+        sprite.position = CGPoint(x: 0, y: -5)
+        shadow.position = CGPoint(x: 0, y: -4)
+        shadow.zPosition = -0.2
+        boat.position = CGPoint(x: 0, y: -2)
+        boat.zPosition = 0.1
+        boat.isHidden = true
+        shield.zPosition = 0.2
+        shield.isHidden = true
+        node.addChild(shadow)
+        node.addChild(sprite)
+        node.addChild(boat)
+        node.addChild(shield)
+    }
+
+    func refresh(dt: Double, onWater: Bool, shielding: Bool) {
+        anim += moving ? dt : 0
+        let frame = moving ? Int(anim * 8) % 4 : 0
+        let key: String
+        switch facing {
+        case .down: key = "down"
+        case .up: key = "up"
+        case .left, .right: key = "side"
+        }
+        sprite.texture = Art.player[key]![frame]
+        sprite.xScale = facing == .left ? -1 : 1
+        boat.isHidden = !onWater
+        shadow.isHidden = onWater
+        sprite.position.y = onWater ? -1 : -5
+        shield.isHidden = !shielding
+        if shielding {
+            let v = facing.vec
+            shield.position = CGPoint(x: v.x * 7, y: v.y * 5 + 3)
+            shield.zPosition = facing == .up ? -0.1 : 0.2
+        }
+        node.position = pos
+        node.zPosition = depthZ(pos.y)
+    }
+}
+
+// MARK: - Nemici
+
+final class Enemy {
+    let kind: EnemyKind
+    let node = SKNode()
+    let sprite: SKSpriteNode
+    let shadow = SKSpriteNode(texture: Art.shadow)
+    var pos: CGPoint
+    let home: CGPoint
+    var hp: Int
+    let maxHP: Int
+    var dead = false
+    var temporary = false
+    var kb = CGPoint.zero
+    var cooldown = 0.0
+    var timer = 0.0
+    var state = 0               // 0 vaga, 1 insegue, 2 carica preparata, 3 carica
+    var dir = CGPoint.zero
+    var anim = 0.0
+    var flash = 0.0
+    var phase: Double
+
+    init(kind: EnemyKind, pos: CGPoint, diff: Difficulty) {
+        self.kind = kind
+        self.pos = pos
+        home = pos
+        maxHP = max(1, Int((kind.baseHP * diff.enemyHP).rounded()))
+        hp = maxHP
+        sprite = SKSpriteNode(texture: Art.enemy[kind.rawValue]![0])
+        sprite.anchorPoint = CGPoint(x: 0.5, y: 0)
+        sprite.position = CGPoint(x: 0, y: kind.flies ? 4 : -5)
+        shadow.position = CGPoint(x: 0, y: -4)
+        shadow.zPosition = -0.2
+        phase = Double(abs(Int(pos.x * 7 + pos.y * 3)) % 100) / 10
+        node.addChild(shadow)
+        node.addChild(sprite)
+        if kind == .wisp {
+            sprite.blendMode = .add
+            shadow.isHidden = true
+        }
+    }
+
+    func refresh(dt: Double) {
+        anim += dt
+        let frames = Art.enemy[kind.rawValue]!
+        let speed: Double = kind == .bat ? 10 : (state == 3 ? 12 : 5)
+        sprite.texture = frames[Int(anim * speed) % frames.count]
+        if kind == .wolf || kind == .skeleton {
+            if abs(dir.x) > 0.1 { sprite.xScale = dir.x < 0 ? -1 : 1 }
+        }
+        if kind.flies { sprite.position.y = 4 + CGFloat(sin(anim * 4 + phase)) * 2 }
+        flash = max(0, flash - dt)
+        sprite.colorBlendFactor = flash > 0 ? 0.8 : (state == 2 ? 0.45 : 0)
+        sprite.color = flash > 0 ? .white : .red
+        node.position = pos
+        node.zPosition = depthZ(pos.y)
+    }
+}
+
+// MARK: - Boss
+
+final class Boss {
+    let node = SKNode()
+    let sprite = SKSpriteNode(texture: Art.boss[0])
+    let glow = SKSpriteNode(texture: Art.glowTex)
+    let home: CGPoint
+    var pos: CGPoint
+    var hp: Int
+    let maxHP: Int
+    var active = false
+    var dead = false
+    var attackTimer = 2.5
+    var anim = 0.0
+    var flash = 0.0
+    var kb = CGPoint.zero
+    var telegraph: SKShapeNode?
+    var slamTimer = 0.0
+    var slamPos = CGPoint.zero
+    var fadeTimer = 0.0
+
+    init(at p: CGPoint, diff: Difficulty) {
+        home = p
+        pos = p
+        maxHP = Int((36 * diff.enemyHP).rounded())
+        hp = maxHP
+        sprite.anchorPoint = CGPoint(x: 0.5, y: 0)
+        sprite.position = CGPoint(x: 0, y: -6)
+        sprite.size = CGSize(width: 40, height: 40)
+        glow.size = CGSize(width: 110, height: 110)
+        glow.color = SKColor(red: 0.56, green: 0.89, blue: 0.91, alpha: 1)
+        glow.colorBlendFactor = 1
+        glow.alpha = 0.35
+        glow.blendMode = .add
+        glow.position = CGPoint(x: 0, y: 14)
+        glow.zPosition = -0.5
+        node.addChild(glow)
+        node.addChild(sprite)
+    }
+
+    var phaseLevel: Int {
+        let f = Double(hp) / Double(maxHP)
+        return f > 0.66 ? 1 : (f > 0.33 ? 2 : 3)
+    }
+
+    func refresh(dt: Double) {
+        anim += dt
+        sprite.texture = Art.boss[Int(anim * 2.5) % 2]
+        flash = max(0, flash - dt)
+        sprite.color = .white
+        sprite.colorBlendFactor = flash > 0 ? 0.8 : 0
+        glow.alpha = 0.25 + CGFloat(sin(anim * 3)) * 0.1 + (phaseLevel == 3 ? 0.15 : 0)
+        node.position = pos
+        node.zPosition = depthZ(pos.y)
+    }
+}
+
+// MARK: - Proiettili e raccoglibili
+
+final class Projectile {
+    let node: SKSpriteNode
+    var pos: CGPoint
+    var vel: CGPoint
+    let damage: Int
+    let fromPlayer: Bool
+    var life: Double
+    let isOrb: Bool
+
+    init(tex: SKTexture, pos: CGPoint, vel: CGPoint, damage: Int, fromPlayer: Bool, life: Double, isOrb: Bool) {
+        node = SKSpriteNode(texture: tex)
+        self.pos = pos
+        self.vel = vel
+        self.damage = damage
+        self.fromPlayer = fromPlayer
+        self.life = life
+        self.isOrb = isOrb
+        node.zRotation = atan2(vel.y, vel.x)
+        node.zPosition = 40
+        if isOrb { node.blendMode = .add }
+        if !fromPlayer && !isOrb { node.color = SKColor(red: 1, green: 0.5, blue: 0.5, alpha: 1); node.colorBlendFactor = 0.5 }
+    }
+}
+
+enum PickupKind { case coin(Int), heart, arrows(Int) }
+
+final class Pickup {
+    let node: SKSpriteNode
+    var pos: CGPoint
+    let kind: PickupKind
+    var life = 20.0
+    var t = 0.0
+
+    init(kind: PickupKind, pos: CGPoint) {
+        self.kind = kind
+        self.pos = pos
+        switch kind {
+        case .coin: node = SKSpriteNode(texture: Art.coin)
+        case .heart: node = SKSpriteNode(texture: Art.heartPickup)
+        case .arrows: node = SKSpriteNode(texture: Art.arrowPickup)
+        }
+        node.position = pos
+        node.zPosition = depthZ(pos.y)
+    }
+}
+
+// MARK: - Oggetti interattivi
+
+enum ObjKind {
+    case campfire(CampDef)
+    case viewpoint(ViewDef)
+    case stele(SteleDef)
+    case chest(ChestDef)
+    case npc(NPCDef)
+    case sign(SignDef)
+    case note
+    case cat
+    case gate
+    case exit
+}
+
+final class WorldObject {
+    let kind: ObjKind
+    let node: SKSpriteNode
+    let pos: CGPoint
+    let tile: XY
+    var range: CGFloat = 24
+    var glow: SKSpriteNode?
+
+    init(kind: ObjKind, tile: XY, tex: SKTexture?) {
+        self.kind = kind
+        self.tile = tile
+        pos = WorldMap.center(tile.x, tile.y)
+        node = SKSpriteNode(texture: tex)
+        if tex == nil { node.size = .zero }
+        node.anchorPoint = CGPoint(x: 0.5, y: 0)
+        node.position = CGPoint(x: pos.x, y: pos.y - 7)
+        node.zPosition = depthZ(pos.y)
+    }
+
+    var actionName: String {
+        switch kind {
+        case .campfire: return L.t("Riposa", "Rest")
+        case .viewpoint: return L.t("Rilievo", "Survey")
+        case .stele, .sign, .note: return L.t("Leggi", "Read")
+        case .chest: return L.t("Apri", "Open")
+        case .npc: return L.t("Parla", "Talk")
+        case .cat: return L.t("Prendi", "Take")
+        case .gate: return L.t("Usa", "Use")
+        case .exit: return L.t("Vai", "Go")
+        }
+    }
+}

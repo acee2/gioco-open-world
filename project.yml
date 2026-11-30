@@ -1,0 +1,40 @@
+name: IlCartografo
+options:
+  bundleIdPrefix: com.acee2
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  IlCartografo:
+    type: application
+    platform: iOS
+    sources:
+      - path: IlCartografo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.acee2.ilcartografo
+        PRODUCT_NAME: IlCartografo
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_OPTIMIZATION_LEVEL: "-O"
+        ENABLE_BITCODE: NO
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: Il Cartografo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: it
+        CFBundleLocalizations: [it, en]
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationLandscapeLeft
+        ITSAppUsesNonExemptEncryption: false
