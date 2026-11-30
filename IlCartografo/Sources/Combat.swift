@@ -152,6 +152,9 @@ extension GameScene {
         case .frost:
             if frostT <= 0 { popup(L.t("Gelo!", "Frozen!"), at: player.pos + CGPoint(x: 0, y: 28), color: UIStyle.rune) }
             frostT = 4
+        case .confusion:
+            if confuseT <= 0 { popup(L.t("Confuso!", "Confused!"), at: player.pos + CGPoint(x: 0, y: 28), color: SKColor(red: 1, green: 0.6, blue: 0.9, alpha: 1)) }
+            confuseT = 3
         }
     }
 
@@ -159,6 +162,7 @@ extension GameScene {
         if poison { poisonT = 0 }
         if burn { burnT = 0 }
         if frost { frostT = 0 }
+        confuseT = 0
     }
 
     func updateStatus(_ dt: Double) {
@@ -184,6 +188,7 @@ extension GameScene {
             }
         } else { burnTick = 0 }
         if frostT > 0 { frostT -= dt }
+        if confuseT > 0 { confuseT -= dt }
     }
 
     var statusText: [String] {
@@ -191,6 +196,7 @@ extension GameScene {
         if poisonT > 0 { s.append(L.t("Veleno", "Poison") + " \(Int(poisonT.rounded(.up)))s") }
         if burnT > 0 { s.append(L.t("Bruciatura", "Burn") + " \(Int(burnT.rounded(.up)))s") }
         if frostT > 0 { s.append(L.t("Gelo", "Frost") + " \(Int(frostT.rounded(.up)))s") }
+        if confuseT > 0 { s.append(L.t("Confuso", "Confused") + " \(Int(confuseT.rounded(.up)))s") }
         return s
     }
 
@@ -208,6 +214,12 @@ extension GameScene {
             if let w = Weapon.allCases.first(where: { $0.flag == d }) {
                 lines.append((w.name, L.t("Hai ottenuto: \(w.name). \(w.desc). Equipaggiala dall'inventario.",
                                           "You got: \(w.name). \(w.desc). Equip it from the inventory.")))
+            } else {
+                lines.append((itemName(d), L.t("Hai ottenuto: \(itemName(d))!", "You got: \(itemName(d))!")))
+                if d == "item_shellguard" {
+                    lines.append((itemName(d), L.t("Para anche di lato e, se lo tieni alzato, rimanda indietro frecce e sfere. Protegge anche dal canto delle sirene.",
+                                                   "It blocks from the sides too and, held up, sends arrows and orbs back. It also shields you from the sirens' song.")))
+                }
             }
         }
         storeSave()

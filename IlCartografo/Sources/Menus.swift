@@ -1,6 +1,6 @@
 import SpriteKit
 
-enum Shop { case lia, bruno, greta }
+enum Shop { case lia, bruno, greta, marisa }
 
 extension GameScene {
 
@@ -280,14 +280,18 @@ extension GameScene {
         wd.position = CGPoint(x: p.left, y: p.top - 30 - 4 * 38 + 10)
         p.content.addChild(wd)
         row(0, 4, icon: Art.icons["bow"], text: itemName("item_bow"), sub: L.t("Frecce: \(save.arrows)", "Arrows: \(save.arrows)"), owned: save.has("item_bow"))
-        row(0, 5, icon: Art.icons["shield"], text: itemName("item_shield"), sub: L.t("Tieni premuto per parare", "Hold to block"), owned: save.has("item_shield"))
-        row(2, 5, icon: Art.icons["scrap"], text: L.t("Ferro antico", "Ancient iron"), sub: "\(save.scraps)/3", owned: save.scraps > 0 || save.has("q_bruno_done"))
+        let shell = save.has("item_shellguard")
+        row(0, 5, icon: Art.icons[shell ? "shellguard" : "shield"], text: itemName(shell ? "item_shellguard" : "item_shield"),
+            sub: shell ? L.t("Para di lato e rimanda i colpi", "Blocks wide and reflects shots") : L.t("Tieni premuto per parare", "Hold to block"),
+            owned: save.has("item_shield") || shell)
 
         let tools: [(String, String, String)] = [
             ("lantern", "item_lantern", L.t("Illumina buio e cripte", "Lights darkness and crypts")),
             ("rope", "item_rope", L.t("Scala gli ancoraggi", "Climb anchor points")),
             ("boat", "item_boat", L.t("Naviga l'acqua profonda", "Sail deep water")),
             ("seal", "item_seal", L.t("Apre il Passo della Nebbia", "Opens the Mist Pass")),
+            ("sail", "item_sail", L.t("Naviga il mare aperto col vento", "Sail the open sea with the wind")),
+            ("mask", "item_mask", L.t("Immergiti dove ci sono bolle", "Dive where bubbles rise")),
         ]
         for (i, t) in tools.enumerated() {
             row(1, i, icon: Art.icons[t.0], text: itemName(t.1), sub: t.2, owned: save.has(t.1))
@@ -296,14 +300,17 @@ extension GameScene {
             ("hook", "item_hook", L.t("Attraversa i crepacci", "Cross crevasses")),
             ("cloak", "item_cloak", L.t("Dimezza il freddo", "Halves the cold")),
             ("ember", "item_ember", L.t("Apre la Fornace", "Opens the Furnace")),
+            ("compass", "item_compass", L.t("Apre il Varco delle Correnti", "Opens the Current Gate")),
         ]
         for (i, t) in extra.enumerated() {
             row(2, i, icon: Art.icons[t.0], text: itemName(t.1), sub: t.2, owned: save.has(t.1))
         }
-        let pages = (1...4).filter { save.has("item_page\($0)") }.count
-        row(2, 3, icon: Art.icons["page"], text: L.t("Pagine del diario", "Journal pages"), sub: "\(pages)/4", owned: pages > 0)
+        let pages = (1...6).filter { save.has("item_page\($0)") }.count
+        row(2, 4, icon: Art.icons["page"], text: L.t("Pagine del diario", "Journal pages"), sub: "\(pages)/6", owned: pages > 0)
         let crystals = (1...3).filter { save.has("crystal_\($0)") }.count
-        row(2, 4, icon: Art.icons["crystal"], text: L.t("Cristalli di brina", "Frost crystals"), sub: "\(crystals)/3", owned: crystals > 0 || save.has("q_teo_done"))
+        let shells = (1...3).filter { save.has("shell_\($0)") }.count
+        row(2, 5, icon: Art.icons[shells > crystals ? "shell" : "crystal"], text: L.t("Collezioni", "Collections"),
+            sub: L.t("Cristalli \(crystals)/3 · Conchiglie \(shells)/3", "Crystals \(crystals)/3 · Shells \(shells)/3"), owned: crystals + shells > 0)
 
         for (i, k) in PotionKind.allCases.enumerated() {
             let n = save.potionCount(k)
@@ -527,6 +534,20 @@ extension GameScene {
             }
             items.append(ShopItem(name: L.t("Frecce ×10", "Arrows ×10"), desc: L.t("Per l'arco", "For the bow"), icon: Art.arrowPickup, price: 12,
                                   available: save.has("item_bow"), note: save.has("item_bow") ? nil : L.t("Serve un arco", "Needs a bow")) { [weak self] in self?.save.arrows += 10 })
+        case .marisa:
+            title = L.t("Banco del Porto", "Harbour Stall")
+            items.append(ShopItem(name: itemName("item_bow"), desc: L.t("Arco da pescatore: serve contro il Leviatano", "Fisher's bow: useful against the Leviathan"),
+                                  icon: Art.icons["bow"], price: 35, available: !save.has("item_bow"),
+                                  note: save.has("item_bow") ? L.t("Posseduto", "Owned") : nil) { [weak self] in
+                self?.save.set("item_bow")
+                self?.save.arrows += 10
+            })
+            items.append(ShopItem(name: L.t("Frecce ×15", "Arrows ×15"), desc: L.t("Per l'arco", "For the bow"), icon: Art.arrowPickup, price: 12,
+                                  available: save.has("item_bow"), note: save.has("item_bow") ? nil : L.t("Serve un arco", "Needs a bow")) { [weak self] in self?.save.arrows += 15 })
+            for k in [PotionKind.heal, .ward, .speed] {
+                items.append(ShopItem(name: k.name, desc: k.desc, icon: Art.icons["potion_" + k.rawValue], price: k.price + 5, available: true,
+                                      note: L.t("Hai \(save.potionCount(k))", "You have \(save.potionCount(k))")) { [weak self] in self?.save.addPotion(k, 1) })
+            }
         case .bruno:
             title = L.t("Forgia di Bruno", "Bruno's Forge")
             items.append(ShopItem(name: L.t("Spada di ferro", "Iron sword"), desc: L.t("Danno 2", "Damage 2"), icon: Art.icons["sword1"], price: 50,

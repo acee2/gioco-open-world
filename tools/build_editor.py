@@ -12,5 +12,7 @@ t = open(os.path.join(here, "editor", "template.html"), encoding="utf-8").read()
 out = os.path.join(here, "editor", "index.html")
 r2path = os.path.join(here, "..", "IlCartografo", "Resources", "Regions", "region2.json")
 data2 = json.dumps(json.load(open(r2path, encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") if os.path.exists(r2path) else "null"
-open(out, "w", encoding="utf-8").write(t.replace("__REGION2__", data2).replace("__REGION__", data))
+r3path = os.path.join(here, "..", "IlCartografo", "Resources", "Regions", "region3.json")
+data3 = json.dumps(json.load(open(r3path, encoding="utf-8")), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") if os.path.exists(r3path) else "null"
+open(out, "w", encoding="utf-8").write(t.replace("__REGION3__", data3).replace("__REGION2__", data2).replace("__REGION__", data))
 print("scritto", os.path.normpath(out))

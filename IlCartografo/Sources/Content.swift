@@ -57,10 +57,13 @@ enum Loot {
 // MARK: - Nemici
 
 enum EnemyKind: String, Codable {
-    case slime, marshSlime, wolf, bat, skeleton, wisp, golem, salamander, crow, miner
+    case slime, marshSlime, wolf, bat, skeleton, wisp, golem, salamander, crow, miner, crab, siren, ghost
 
     var baseHP: Double {
         switch self {
+        case .crab: return 6
+        case .siren: return 5
+        case .ghost: return 6
         case .golem: return 12
         case .salamander: return 4
         case .crow: return 2
@@ -75,13 +78,16 @@ enum EnemyKind: String, Codable {
     }
     var damage: Double {
         switch self {
-        case .wolf, .golem, .miner: return 2
+        case .wolf, .golem, .miner, .ghost: return 2
         default: return 1
         }
     }
     var speed: CGFloat {
         switch self {
         case .golem: return 20
+        case .crab: return 36
+        case .siren: return 22
+        case .ghost: return 40
         case .salamander: return 52
         case .crow: return 62
         case .miner: return 38
@@ -98,12 +104,15 @@ enum EnemyKind: String, Codable {
         case .skeleton: return 140
         case .wisp: return 200
         case .crow: return 130
+        case .siren: return 130
         case .golem: return 110
         default: return 100
         }
     }
-    var flies: Bool { self == .bat || self == .wisp || self == .crow }
-    var armored: Bool { self == .golem }
+    var flies: Bool { self == .bat || self == .wisp || self == .crow || self == .siren }
+    /// I granchi camminano anche nell'acqua bassa e profonda.
+    var swims: Bool { self == .crab }
+    var armored: Bool { self == .golem || self == .crab }
 }
 
 // MARK: - Definizioni dei luoghi (lette dal file della regione)
@@ -221,10 +230,10 @@ enum Weapon: String, CaseIterable {
 }
 
 /// Stati alterati del giocatore.
-enum Status { case poison, burn, frost }
+enum Status { case poison, burn, frost, confusion }
 
 extension EnemyKind {
-    static let all: [EnemyKind] = [.slime, .marshSlime, .wolf, .bat, .skeleton, .wisp, .golem, .salamander, .crow, .miner]
+    static let all: [EnemyKind] = [.slime, .marshSlime, .wolf, .bat, .skeleton, .wisp, .golem, .salamander, .crow, .miner, .crab, .siren, .ghost]
 
     var bestiaryName: String {
         switch self {
@@ -238,6 +247,9 @@ extension EnemyKind {
         case .salamander: return L.t("Salamandra", "Salamander")
         case .crow: return L.t("Corvo della cenere", "Ash crow")
         case .miner: return L.t("Minatore posseduto", "Possessed miner")
+        case .crab: return L.t("Granchio corazzato", "Armoured crab")
+        case .siren: return L.t("Sirena", "Siren")
+        case .ghost: return L.t("Pirata fantasma", "Ghost pirate")
         }
     }
     var bestiaryInfo: String {
@@ -252,6 +264,9 @@ extension EnemyKind {
         case .salamander: return L.t("Lascia fuoco al suo passaggio. Brucia.", "Leaves fire behind it. Burns.")
         case .crow: return L.t("Volteggia e picchia. Il becco gela.", "Circles and dives. Its beak freezes.")
         case .miner: return L.t("Carica con il piccone.", "Charges with a pickaxe.")
+        case .crab: return L.t("Corazzato e nuota: usa l'ascia o la forza.", "Armoured and swims: use the axe or strength.")
+        case .siren: return L.t("Il suo canto confonde i comandi. Colpiscila da lontano.", "Her song confuses your controls. Hit her from afar.")
+        case .ghost: return L.t("A tratti diventa incorporeo: colpiscilo quando è solido.", "At times turns incorporeal: hit it when it's solid.")
         }
     }
     var inflicts: Status? {
@@ -259,6 +274,7 @@ extension EnemyKind {
         case .marshSlime: return .poison
         case .salamander: return .burn
         case .crow, .golem: return .frost
+        case .siren: return .confusion
         default: return nil
         }
     }
@@ -279,6 +295,10 @@ struct NPCDef: Codable {
         case "greta": return L.t("Greta la cuoca", "Greta the cook")
         case "anselmo": return L.t("Anselmo il funaio", "Anselmo the ropemaker")
         case "teo": return "Teo"
+        case "marisa": return L.t("Capitana Marisa", "Captain Marisa")
+        case "ugo": return L.t("Ugo il palombaro", "Ugo the diver")
+        case "rina": return L.t("Rina l'esiliata", "Rina the exile")
+        case "pipo": return "Pipo"
         default: return id
         }
     }
@@ -344,6 +364,8 @@ struct RegionData: Codable {
     let levers: [LeverDef]?
     let carts: [CartDef]?
     let snowPiles: [XY]?
+    let dives: [DiveDef]?
+    let airPockets: [XY]?
 
     var displayName: String { L.lang == .it ? (name["it"] ?? id) : (name["en"] ?? name["it"] ?? id) }
 
@@ -364,10 +386,11 @@ struct ExitDef: Codable { let x: Int; let y: Int; let to: String; let tx: Int; l
 struct NoteDef: Codable { let id: String; let x: Int; let y: Int }
 struct LeverDef: Codable { let id: String; let x: Int; let y: Int; let gates: [XY] }
 struct CartDef: Codable { let id: String; let a: XY; let b: XY }
+struct DiveDef: Codable { let id: String; let surface: XY; let under: XY }
 
 enum Region {
     static var current: RegionData = RegionData.load("region1")
-    static let all = ["region1", "region2"]
+    static let all = ["region1", "region2", "region3"]
 
     static func exists(_ id: String) -> Bool { Bundle.main.url(forResource: id, withExtension: "json") != nil }
 
@@ -401,6 +424,9 @@ enum Content {
     static var levers: [LeverDef] { R.levers ?? [] }
     static var carts: [CartDef] { R.carts ?? [] }
     static var snowPiles: [XY] { R.snowPiles ?? [] }
+    static var dives: [DiveDef] { R.dives ?? [] }
+    static var airPockets: [XY] { R.airPockets ?? [] }
+    static func isUnderwater(_ x: Int, _ y: Int) -> Bool { areaTag(x, y) == "underwater" }
     static var regionId: String { R.id }
 
     static func point(_ k: String) -> XY { R.points[k] ?? R.spawn }

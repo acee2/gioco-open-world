@@ -6,11 +6,19 @@ extension GameScene {
     // MARK: - Smistamento per regione
 
     func mainObjective() -> String {
-        Content.regionId == "region2" ? mainObjectiveR2() : mainObjectiveR1()
+        switch Content.regionId {
+        case "region2": return mainObjectiveR2()
+        case "region3": return mainObjectiveR3()
+        default: return mainObjectiveR1()
+        }
     }
 
     func objectiveTarget() -> XY? {
-        Content.regionId == "region2" ? objectiveTargetR2() : objectiveTargetR1()
+        switch Content.regionId {
+        case "region2": return objectiveTargetR2()
+        case "region3": return objectiveTargetR3()
+        default: return objectiveTargetR1()
+        }
     }
 
     func sideQuests() -> [(String, String, Bool)] {
@@ -21,10 +29,16 @@ extension GameScene {
                       L.t("Trova i 3 cristalli oltre i crepacci e portali a Teo (\(n)/3).", "Find the 3 crystals beyond the crevasses and bring them to Teo (\(n)/3)."),
                       save.has("q_teo_done")))
         }
-        if Content.regionId == "region2" {
+        if save.has("q_pipo") {
+            let n = (1...3).filter { save.has("shell_\($0)") }.count
+            q.append((L.t("Conchiglie cantanti", "Singing shells"),
+                      L.t("Trova le 3 conchiglie (fondale, grotta sommersa, Grotta Marina) per Pipo (\(n)/3).",
+                          "Find the 3 shells (seabed, sunken cove, Sea Cave) for Pipo (\(n)/3)."), save.has("q_pipo_done")))
+        }
+        if Content.regionId != "region1" {
             let read = Content.steles.filter { save.has($0.id) }.count
             if read > 0 {
-                q.append((L.t("Le Pietre di Cenere", "The Ash Stones"),
+                q.append((Content.regionId == "region3" ? L.t("Le Pietre del Sale", "The Salt Stones") : L.t("Le Pietre di Cenere", "The Ash Stones"),
                           L.t("Leggi le pietre antiche delle montagne (\(read)/\(Content.steles.count)).",
                               "Read the ancient stones of the mountains (\(read)/\(Content.steles.count))."), read >= Content.steles.count))
             }
@@ -86,6 +100,7 @@ extension GameScene {
     }
 
     func exitComingSoon() {
+        if Content.regionId == "region3" { exitComingSoonR3(); return }
         say([
             (L.t("Verso il mare", "Towards the sea"),
              L.t("La strada scende tra i pini fino a un orizzonte che sa di sale. Le impronte di Orsino si perdono verso la costa.",
@@ -230,7 +245,7 @@ extension GameScene {
             }
 
         default:
-            break
+            talkR3(n)
         }
     }
 }

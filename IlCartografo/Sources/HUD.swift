@@ -51,6 +51,9 @@ final class HUD: SKNode {
     private let warmBar = SKSpriteNode(color: SKColor(red: 1, green: 0.62, blue: 0.3, alpha: 1), size: CGSize(width: 90, height: 6))
     private let warmIcon = makeLabel("❄", size: 11, color: SKColor(red: 0.75, green: 0.88, blue: 1, alpha: 1))
     private let snowIcon = SKSpriteNode(texture: Art.snowball)
+    private let airBG = SKSpriteNode(color: SKColor(white: 0, alpha: 0.5), size: CGSize(width: 90, height: 6))
+    private let airBar = SKSpriteNode(color: SKColor(red: 0.6, green: 0.9, blue: 1, alpha: 1), size: CGSize(width: 90, height: 6))
+    private let envLabel = makeLabel("", size: 12, color: SKColor(red: 0.7, green: 0.88, blue: 1, alpha: 1), align: .left)
     private let messageBG = SKShapeNode(rectOf: CGSize(width: 10, height: 10), cornerRadius: 8)
     private let messageLabel = makeLabel("", size: 15)
     private let toastLabel = makeLabel("", size: 24, color: UIStyle.text, font: UIStyle.titleFont)
@@ -105,6 +108,15 @@ final class HUD: SKNode {
         warmBG.addChild(warmIcon)
         warmBG.isHidden = true
         controls.addChild(warmBG)
+        airBar.anchorPoint = CGPoint(x: 0, y: 0.5)
+        airBG.anchorPoint = CGPoint(x: 0, y: 0.5)
+        airBG.addChild(airBar)
+        let airIcon = makeLabel("○", size: 11, color: SKColor(red: 0.7, green: 0.9, blue: 1, alpha: 1))
+        airIcon.position = CGPoint(x: 98, y: 0)
+        airBG.addChild(airIcon)
+        airBG.isHidden = true
+        controls.addChild(airBG)
+        controls.addChild(envLabel)
         snowIcon.size = CGSize(width: 18, height: 18)
         snowIcon.isHidden = true
         controls.addChild(snowIcon)
@@ -211,6 +223,8 @@ final class HUD: SKNode {
         arrowLabel.position = CGPoint(x: l + 88, y: h - 62)
         staminaBG.position = CGPoint(x: l + 4, y: h - 42)
         warmBG.position = CGPoint(x: l + 4, y: h - 50)
+        airBG.position = CGPoint(x: l + 4, y: h - 58)
+        envLabel.position = CGPoint(x: l + 4, y: h - 146)
         buffLabel.position = CGPoint(x: l + 4, y: h - 82)
         compass.position = CGPoint(x: l + 22, y: h - 112)
         messageBG.position = CGPoint(x: 0, y: h - 34)
@@ -317,6 +331,15 @@ final class HUD: SKNode {
         chargeRing?.path = p
         chargeRing?.strokeColor = f >= 1 ? UIStyle.rune : UIStyle.accent
     }
+
+    func setAir(_ f: CGFloat?) {
+        guard let f = f else { airBG.isHidden = true; return }
+        airBG.isHidden = false
+        airBar.size.width = 90 * max(0, min(1, f))
+        airBar.color = f < 0.25 ? UIStyle.bad : SKColor(red: 0.6, green: 0.9, blue: 1, alpha: 1)
+    }
+
+    func setEnv(_ text: String) { envLabel.text = text }
 
     func setWarmth(_ w: CGFloat?, carryingSnow: Bool) {
         if let w = w {

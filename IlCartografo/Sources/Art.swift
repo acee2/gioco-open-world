@@ -62,6 +62,7 @@ enum Art {
         buildIcons()
         buildEffects()
         buildRegion2()
+        buildRegion3()
     }
 
     // MARK: - Tile
@@ -314,6 +315,8 @@ enum Art {
             return c
         case .snow, .snowTree, .basalt, .lava, .chasm, .grapplePost, .mineFloor, .mineWall, .rail, .ropeBridge, .mineGate:
             return makeTile2(t, v, ctx, seed: seed)
+        case .sea, .tidal, .seabed, .coral, .kelp, .wreckWall, .wreckFloor:
+            return makeTile3(t, v, ctx, seed: seed)
         case .bossGate:
             let c = PixelCanvas(TS, TS, fill: P.stoneD)
             for x in stride(from: 1, to: 16, by: 3) {
@@ -326,7 +329,7 @@ enum Art {
         }
     }
 
-    static func isAnimated(_ t: Tile) -> Bool { t == .water || t == .shallow || t == .lava }
+    static func isAnimated(_ t: Tile) -> Bool { t == .water || t == .shallow || t == .lava || t == .sea || t == .tidal }
 
     /// Sposta orizzontalmente il contenuto di un tile (con avvolgimento): onde che scorrono.
     private static func shifted(_ c: PixelCanvas, dx: Int, sparkle: Int) -> PixelCanvas {
@@ -350,8 +353,9 @@ enum Art {
     /// Tile con variante e contesto (bordi del bosco, cima delle scogliere…).
     static func tileCanvas(_ t: Tile, x: Int, y: Int, map: WorldMap, frame: Int = 0) -> PixelCanvas {
         if frame > 0 && isAnimated(t) {
+            if t == .tidal && !highTide { return tileCanvas(t, x: x, y: y, map: map, frame: 0) }
             let v = Int(hash2(x, y, 77) % 3)
-            let key = "\(t.rawValue)-\(v)-anim\(frame)"
+            let key = "\(t.rawValue)-\(v)-anim\(frame)" + (t == .tidal ? "hi" : "")
             if let c = tileCache[key] { return c }
             let base = tileCanvas(t, x: x, y: y, map: map, frame: 0)
             let c = shifted(base, dx: frame * 4, sparkle: v * 7 + frame)
@@ -381,6 +385,11 @@ enum Art {
             ctx = (a == t || b == t) ? 1 : 0
         case .mineWall:
             ctx = map.get(x, y - 1) == .mineFloor ? 1 : 0
+        case .tidal:
+            ctx = highTide ? 1 : 0
+        case .coral, .wreckWall:
+            let below = map.get(x, y - 1)
+            ctx = (below == .seabed || below == .kelp || below == .wreckFloor) ? 1 : 0
         default:
             ctx = 0
         }

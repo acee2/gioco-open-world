@@ -1,0 +1,828 @@
+{
+ "format": 1,
+ "id": "region3",
+ "name": {
+  "it": "Costa dei Naufragi",
+  "en": "Shipwreck Coast"
+ },
+ "width": 128,
+ "height": 112,
+ "legend": {
+  ".": "grass",
+  ",": "flowers",
+  "\"": "tallGrass",
+  "T": "tree",
+  "=": "path",
+  "~": "water",
+  "-": "shallow",
+  ":": "sand",
+  "%": "swamp",
+  "Y": "deadTree",
+  "o": "rock",
+  "#": "cliff",
+  "H": "ropeAnchor",
+  "_": "caveFloor",
+  "X": "caveWall",
+  "A": "caveEntrance",
+  "+": "ruinsFloor",
+  "W": "ruinsWall",
+  "*": "stoneFloor",
+  "h": "houseWall",
+  "R": "roof",
+  "D": "door",
+  "f": "fence",
+  "b": "bridge",
+  "M": "mistWall",
+  "G": "bossGate",
+  "s": "snow",
+  "P": "snowTree",
+  "k": "basalt",
+  "L": "lava",
+  "V": "chasm",
+  "I": "grapplePost",
+  "m": "mineFloor",
+  "Q": "mineWall",
+  "r": "rail",
+  "B": "ropeBridge",
+  "g": "mineGate",
+  "S": "sea",
+  "t": "tidal",
+  "u": "seabed",
+  "c": "coral",
+  "K": "kelp",
+  "Z": "wreckWall",
+  "z": "wreckFloor"
+ },
+ "rows": [
+  "ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooSooooooooooooooooooooooo",
+  "ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooSooooooooooooooooooooooo",
+  "oocccccccccccccccccccccccccccccccccccccccccccccccccccSooooooooooooooooooooooooooooooooooooooooooooooooooSooooooooooooooooooooooo",
+  "oocccccccccccccccccccccccccccccccccccccccccccccccccccSooooooooooooooooooooooooooooooooooooooooooooooooooSooooooooooooooooooooooo",
+  "ooccccccccccccccccccccccccccccccccccccccuuuuuuuuuucccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSooooooooooooooooMooooooooooooooooSSSSSoo",
+  "ooccKuKuuuuuKcccccccccccccccccccccccccccuuuKuuuuuucccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSooooooooooooooooMooooooooooooooooSSSSSoo",
+  "ooccuuuuuuKKucccccccccccccccccccccccccccuuuuuuuuuucccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSooooooooooooooooMooooooooooooooooSSSSSoo",
+  "ooccuuuKuKKuucccccccccccccccccccccccccccuKuuuuuuuKcccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSooooooooooooSSSSSSSSSooooooooooooSSSSSoo",
+  "ooccuuKKuuuKucccccccccccccccccccccccccccKKuKuuuuKKcccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSooooSSSSSSSSSSSooooSSSSSSSSSSSSoo",
+  "ooccKKuuKuKKucccccccccccccccccccccccccccuuuuuuuuuucccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSoooSSSSSSSSSSSSoo",
+  "ooccuuuKKccccccccccccccccccccccccccccccccccccccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSSSoooSSSSSSSSSSSoo",
+  "ooccuuuuucccccZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSooSSSSSSSSSSSSSSSSSooSSSSSSSSSSSoo",
+  "ooccKuKuucccccZzzzzzzzzzzzzzzzzzzzzzzzzzzzzzZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSSSSSoooSSSSSSSSSSoo",
+  "ooccuKKuucccccZzzzzzzzzzzzzzzzzzzzzzzzzzzzzzZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSSSSSoooSSSSSSSSSSoo",
+  "ooccKuuuucccccZzzzzzzzzzzzzzzzzzzzzzzzzzzzzzZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSSSSSoooSSSSSSSSSSoo",
+  "ooccuuuuucccccZzzzzzzzzzzzzzzzzzzzzzzzzzzzzzZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSSSSSoooSSSSSSSSSSoo",
+  "ooccuuuuucccccZzzzzzzzzzzzzzzzzzzzzzzzzzzzzzZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSSSSSoooSSSSSSSSSSoo",
+  "ooccuuuuucccccZzzzzzzzzzzzzzzzzzzzzzzzzzzzzzZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSSSSSoooSSSSSSSSSSoo",
+  "ooccKKuuucccccZZZZZZZZZZZZZZZZZZgZZZZZZZZZZZZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSSSSSoooSSSSSSSSSSoo",
+  "ooccuuuuKcccccZzzzzzzzzzzzzZzzzzzzzzzzZZZZZZZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSooSSSSSSSSSSSSSSSSSooSSSSSSSSSSSoo",
+  "ooccuuuuucccccZzzzzzzzzzzzzZzzzzzzzzzzZZZZZZZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSSSoooSSSSSSSSSSSoo",
+  "ooccuuuuucccccZzzzzzzzzzzzzgzzzzzzzzzzZZZZZZZccccccccSSSSSSSSSSSSSSSoSSSSSSSSSSSSSSSSSSSSSSSSSSoooSSSSSSSSSSSSSoooSSSSSSSSSSSSoo",
+  "ooccuuKuucccccZzzzzzzzzzzzzZzzzzzzzzzzZZZZZZZccccccccSSSSSSSSSSSSSSSSSSSSoSSSSSSSSSSSSSSSSSSSSSooooSSSSSSSSSSSooooSSSSSSSSSSSSoo",
+  "ooccuuuKucccccZzzzzzzzzzzzzZzzzzzzzzzzZZZZZZZccccccccSSSSSSSSSSSSoSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSooooSSSSSSSSSooooSSSSSSSSSSSSSoo",
+  "ooccuuuuucccccZzzzzzzzzzzzzZzzzzzzzzzzZZZZZZZccccccccSSSSSSSSSSSSSSSSSSSSSSSoSSSSSSSSSSSSSSSSSSSSoooooooGoooooooSSSSSSSSSSSSSSoo",
+  "ooccuuuuucccccZZZZZZZZzZZZZZZZZZZZZZZZZZZZZZZccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooooGoooooSSSSSSSSSSSSSSSSoo",
+  "ooccuuuuucccccccccccKKuuuccccccccccccccccccccccccccccSSSSSSSS:::SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoooGoooSSSSSSSSSSSSSSSSSSoo",
+  "ooccuuKuucccccccccccuuuuuccccccccccccccccccccccccccccSSSSSSS:::::SoSSSSSSSoSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooccKuuuucccccccccccuKuuKccccccccccccccccccccccccccccSSSSSS::...::SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooccuuuuucccccccccccuKuuuccccccccccccccccccccccccccccSSSSSS::...::SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooccuuuuucccccccccccuuKuuccccccccccccccccccccccccccccSSSSSS::...::SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooccccuuuuuuuKucccccuuuuuccccccccccccccccccccccccccccSSSSSSS:::::SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooccccuKKuKuuuuuuKuuuuuuuuuuKuKuuuKccccccccccccccccccSSSSSSSS:::SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooccccuuuuuuuuuuuuKKuuKuuuuuuuuuuuuccccccccccccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooccccuuuuuuuuuuuuKuuuuuuuKuuuuuuuKccccccccccccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooccccuuuuuuuKuccccccccccccccccccccccccccccccccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooccccuuuuuuuuuccccccccccccccccccccccccccccccccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "oocccccccccccccccccccccccccccccccccccccccccccccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "oocccccccccccccccccccccccccccccccccccccccccccccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "oocccccccccccccccccccccccccccccccccccccccccccccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "oocccccccccccccccccccccccccccccccccccccccccccccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "oocccccccccccccccccccccccccccccccccccccccccccccccccccSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooSSSSS~~~~SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS~~~~~SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSoo",
+  "ooSSS~~~~~~~~SSSSSSSSSSSSSSSSSSSSSSSSSSS~SSSSSSSSSSSSSSSSSSSSSSSSSSSS~~~~~~~~~~~~~SS~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~oo",
+  "ooSS~~~~~~~~~~~~~~~~~~~~~~~SSSSSSSSS~~~~~~~~~SSSSSSSSSSSSSSSSSSSSSSS~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~oo",
+  "ooS~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~SSSSS~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~oo",
+  "oo~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~~~:::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~tttttttttttttttttttttttt:::::tttttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~RRR:::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ttttttttttttttttttttttto:...::ttttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~RRR..::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~tttttttttttttttttttttt::.....:otttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~:hDh...::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~tttttttttttttttttttttt:.......:tttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~::.....::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~tttttttttttttttttttttt:.......:tttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~::.....::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~tttttttttttttttttttttt:.......:tttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~::...::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~tttttttttttttttttttttto:.....::tttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~~:::::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ttttttttttttttttttttttt::...:ottttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~~~:::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~tttttttttttttttttttttttt:::::tttttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~~~~~~~~~~~~~~~~~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XXXXXXXXXXXXXXX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XXXXXXXXXXXXXXX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XX___________XX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~~bbb~bbb~bbb~bbb~bbb~bbb~bbb~~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XX___________XX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~bbbbbbbbbbbRRRRRbbbbbbbbbbbbb~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XX___________XX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~bbbbbbbbbbbRRRRRbbbbbbbbbbbbb~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XX___________XX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~bbbbbbbbbbbhhDhhbbbbbbbbbbbbb~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XX___________XX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~bbRRRRRbbbbbbbbbbbbbRRRRRbbbb~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XX___________XX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~bbRRRRRbbbbbbbbbbbbbRRRRRbbbb~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XX___________XX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~bbhhDhhbbbbbbbbbbbbbhhDhhbbbb~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XXXXXXX_XXXXXXX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~bbbbbbbbbbbbbbbbbbbbbbbbbbbbb~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo~XXXXXXXAXXXXXXX~~~~~~tt~~~~~~~~~~~~~~~~~~~~~~~~bbbbbbbbbbbbbbbbbbbbbbbbbbbbb~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "ootttttttttttttttttttttttt~~~~~~~~~~~~~~~~~~~~~~~~bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "ootttttttttttttttttttttttt~~~~~~~~~~~~~~~~~~~~~~~~bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "ootttttttttttttttttttttttt~~~~~~~~~~~~~~~~------~~bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "ootttttttttttttttttttttttt-------~~~~~~------------~~~~~~~~~--bbbb-~~~~~~~~~~~~~~~~~ttttttttttttttttttttttttttttttttttttttttttoo",
+  "ootttttttttttttttttttttttt----------------::::::--------------bbbb------------------ttttttttttttttttttttttttttttttttttttttttttoo",
+  "oo-#########------===--#:::::::::------::::::::::::---------::bbbb:-----------------ttttttttttttttt:ttttttttttttttttttttttttttoo",
+  "oo###############-===###::::::::::::::::::::::::::::::::::::::bbbb::::::::::::::::::tttttttttttt:::::::tttttttttttttttttttttttoo",
+  "oo################===###::::::::::::::::::\"..\"\"\"::::::::::::::bbbb::::::::::::::::::::tttttttt::::::::===tttttttttttttttttt:::oo",
+  "oo################===###:....o:::::::::\"\"\"\"\"\"\"\"\"\"\"\":::::::::\"\"bbbb::::::::::::::::::::::::::::::...::====::::::tttttttttt:::::oo",
+  "oo#.\"\"\"\"\"\".:######===##::::::::::::::::\"\"\"\"\"\"\"\"\"\"\"\"\"\"Y\"\"\"o\"\"\"..:==::::::::::::::::.\"\"\"::::::::::::::====:::::::::::::::::::::ooo",
+  "oo\"\"\"\"\"\"\"\":::::::#====::::::::::::::::.\"\"\"\"\".\"\".\"\"\"\"\"\"\"\"\"....:..==:::::::Y::::::......::::::::::::..===::Y:::.\":::::::::::::::oo",
+  "oo\"\"\"\"\"\"\"\".:::::::=====\".:::::::::::::\"\"\"\"\".:.\".\"\"\"\"\"..o::Y:::.\"==.::::::::::::o....:::::::::::::...==::::::Y.\"\"\"\"....::::::::oo",
+  "oo\"\"\"\"\"\"\".::Y::::::\"====\"\"....:::::::.\"\"\"\"\"\"......\"\".:::::::\"\"\".==.::::::.:Y::::::.\"\".:::::::::::::.==::::::::.\"\"\"\".::Y:::::::oo",
+  "oo\"\"\"\"\"\"Y.::::::::.\"\"====\"\"\"\"\"\".::::..\"\"\"\"\"\"\"o.:::.::::::::.\"\"\".==....\"\".\".:::::::.\"\".::::::::::::::==:::::::::\"\"\"\".:o::::::::oo",
+  "oo\"\"\"\"\"\"\"\".:::::::.Y\"\"====\"\"\"\"\"\"\".:.\"\"\"\"\"\"\"\"\".::::::::::::::\"\"\".==\"\"\"\"Y\"\"\"\".::::Y:.\".:::::::::::::Y.==::::::::.\"\"\"\"\"::::::::::oo",
+  "oo\"\"\"\"\"\"\"..o::::::.\"\"\"\"====\"\"\"\"\"\"\".\"\"\"\"\"\"\"..::::::::::::::::.\"\".==\"\"o\"\"\"\"\"\"\"\"..:::.:::::::::o:o::..:==::::::::\"\"\"\"\"\"::::::::::oo",
+  "oo\"\"\"\"\"\"...::::::...\"\"\"\"====\"\"\"\"\"\"====================================================================:::::::.\"\"\"\"\"..:::::Y:::oo",
+  "oo\"\"\"\"....:::::::...\"\"\"..====\"\"\"\"=====================================================================:::Y:::\"\"\"\"\"...:::::::::oo",
+  "oo\"\"\"...::::::o::::.Y.Y::.====\"\"====\"o\"\"\".::::::::::::::::::::..==\"o\"\"\"\"\"\"\"\".o.::::::::Y:::::......::::::::::\"\"\"\"\".\"\":::::::::oo",
+  "oo...::::::::::::::::::::..========\"\"\"\"\"\"..::::::::::::::::::::.==::::::Y\"\"::::::::::::::::::::..\".Y:::::::::.\"\"\"\".\".:::::::::oo",
+  "oo:::::::::::::o::::::::::.\"======:\"\"\"\"\"..\"\".::::::::..:o:::::.:==::::::::::::::::::::::::::::::.\"\".::::::::::\"\"\"\"...:::::::::oo",
+  "oo::::::::o:Y:::::::::::::.\".====::\"\"\"\"\"..\"\"Y.::::::.\"\".::::Y:.:==:::::::::::::::::::::::::::::.\"\"\"\":::::::::.\"Y\"\"\"\"...\".:::::oo",
+  "oo::::::::::::::::Y:::::::::::==:.\"\"\"\"\"\"\"\".\"o\"...:..::.\"\"o...:::==:::::::::::::::::::::::::::::.\"\"\"\"\".::::::Y:\"\"\"Y\"\"\"\"\"\"\".::::oo",
+  "oo:::Y::::::o:::::::::::::::::==:\"\"\"\"\"\"\"\"\"..\"\"o\"....:::\"\"\"\"\"o:::==:::::::::::::::::::::::::::::..\"\"\"\".::::::::\"\"\"\"\"\"\"\"\"\"\"\"::::oo",
+  "oo::::::::::::::::::::::::::::==.\"\"\"\"\"\"Y\"\".:..Yo.::::::\"\"\"\"\".:::==:::::::::::::::::::::::::::::::\"\"\"\"::::::Y::\"\"\"\"\"\"\"\"\"\"o\"::::oo",
+  "oo:::::::::::::::::::::::::::::::.\"\"\"\"\"\"\".::::..::::::::\"\"\"o::::==::::::::::::::::::oY::::::::::o\"\"\"\".::::::::\"\"\"\"\"\"\"\"\"\"\"\".:::oo",
+  "oo:::::::::::::::::o:::::::::::::::.\".\"\".:::::::::::::::::::Y:::==::::::::::::::::::::::......:::.\"...::::::Y:\"Y\"\"\"\"Y\"\"\"\"\"::::oo",
+  "oo:::::..::::::::::::::..:::::o::::::..\".:::::::::::::::::::::::==:::::::::.\"\"\".:::::.\"\"\"o\"\"\"\"..:.\".Y::::::::::.\"\"\"\"\"\"\"\"\".Y:::oo",
+  "oo:::::.::::::::::::::...:::::::::::::::::::::::::::::::::::::Y:==:::::::::\"\"\"\"\"\"\"\"..\"\"\"\"\"\"\"\"\"\".....::::::::::::\"\"\"\"\"\"\"\"..::::oo",
+  "oo:::::Y:::::::::::::\"\".::::::::::::.:::::::::::::::::::::::::::==::::::::.\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"...::::::::::::..\"\"Y\"\"...:::oo",
+  "oo:::::::::::::Y::::.\"\".::::::::::::Y:::::::::::::::::::::::::::==::::::::\"\"\"\"\"\"\"\"\"\"\"Y\"\"\"Y\"\"\"\"\"\"\"\".:::::::..:::::::.\"\"\"\"\"...::oo",
+  "oo:::::::o::o:::::Y:\"\"\".:::::::::::o:Y:::::::::::::::::Y::::::::==:::::::.\"\"\"\"\"\"\"\"Y\"\"\"\"\"\"\"\"\"\"\"\"\"\"\".::::::::.:::::::.\"\"\"\"Y\"\".::oo",
+  "oo:::o:::::::::::::.\"\"\"\".:::::::::::::::::::::::::::::::::::::::==:::::::.\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"Y\"Y\"Y:.....::::::::::::::.\"\"\"\"\"\"\"::oo",
+  "oo::::::::::::::.\"....\"\".....\"\".::::::::::::::::...:::::::::::::==Y:::::.\"\"\"\"\"\".:.\"\"\"\"\"\"\"\"\"\"\"\"\"\":::.\"\":::::::...::::.\"\"\"\"\"\":::oo",
+  "oo::::o:::::::.\"\"\"\"...\"\".\"\"\"\"\"\"\":::::::::::::::\"\"\"\"\"::::::::::::==:...:.\"\"\"\"\"..::o\"\"\"\"\"\"\"\"\"\"\"\"\".:::.\"\".::::::.\".::::::.\"\"\".:::oo",
+  "oo::::::::::.\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\":Y::::::::::::.\"\"Y\"\".:::::::::::==Y:.\".\"\".:.::::::.\"\".\"\"Y\"Y\"\"\"\"\":Y::..\"\"\"\".:.\"\"\".::..::.\".::::oo",
+  "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo==oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+  "oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo==oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+ ],
+ "spawn": [
+  64,
+  3
+ ],
+ "points": {
+  "bossCenter": [
+   104,
+   96
+  ],
+  "gate": [
+   104,
+   85
+  ],
+  "caveEntrance": [
+   10,
+   37
+  ],
+  "caveInside": [
+   10,
+   40
+  ],
+  "pier": [
+   64,
+   36
+  ],
+  "wreckDive": [
+   70,
+   86
+  ],
+  "gulls": [
+   110,
+   57
+  ],
+  "lighthouse": [
+   24,
+   54
+  ]
+ },
+ "gateTiles": [
+  [
+   104,
+   85
+  ],
+  [
+   104,
+   86
+  ],
+  [
+   104,
+   87
+  ]
+ ],
+ "mistTiles": [
+  [
+   104,
+   105
+  ],
+  [
+   104,
+   106
+  ],
+  [
+   104,
+   107
+  ]
+ ],
+ "boss": {
+  "kind": "leviathan",
+  "center": [
+   104,
+   96
+  ],
+  "flag": "r3_boss_defeated"
+ },
+ "gateItem": "item_compass",
+ "gateFlag": "r3_gate_open",
+ "exits": [
+  {
+   "x": 64,
+   "y": 1,
+   "to": "region2",
+   "tx": 96,
+   "ty": 108
+  },
+  {
+   "x": 104,
+   "y": 110,
+   "to": "region4",
+   "tx": 0,
+   "ty": 0,
+   "requires": "r3_boss_defeated"
+  }
+ ],
+ "notes": [
+  {
+   "id": "item_page5",
+   "x": 17,
+   "y": 98
+  }
+ ],
+ "levers": [
+  {
+   "id": "r3_lever_1",
+   "x": 16,
+   "y": 88,
+   "gates": [
+    [
+     27,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "r3_lever_2",
+   "x": 36,
+   "y": 91,
+   "gates": [
+    [
+     32,
+     93
+    ]
+   ]
+  }
+ ],
+ "carts": [],
+ "snowPiles": [],
+ "dives": [
+  {
+   "id": "r3_dive_wreck",
+   "surface": [
+    70,
+    86
+   ],
+   "under": [
+    10,
+    77
+   ]
+  },
+  {
+   "id": "r3_dive_cove",
+   "surface": [
+    40,
+    50
+   ],
+   "under": [
+    44,
+    104
+   ]
+  }
+ ],
+ "airPockets": [
+  [
+   30,
+   78
+  ],
+  [
+   6,
+   92
+  ],
+  [
+   32,
+   89
+  ],
+  [
+   28,
+   97
+  ],
+  [
+   46,
+   103
+  ]
+ ],
+ "npcs": [
+  {
+   "id": "marisa",
+   "x": 54,
+   "y": 39,
+   "cloak": "2a4a6a",
+   "shade": "1c3248",
+   "skin": "c8956a",
+   "hair": "3a2a1a",
+   "small": false
+  },
+  {
+   "id": "ugo",
+   "x": 72,
+   "y": 39,
+   "cloak": "6a6a3a",
+   "shade": "4a4a28",
+   "skin": "d9a77c",
+   "hair": "c0c0c0",
+   "small": false
+  },
+  {
+   "id": "rina",
+   "x": 63,
+   "y": 42,
+   "cloak": "5a3a6a",
+   "shade": "40284a",
+   "skin": "e0b48c",
+   "hair": "e8e8e8",
+   "small": false
+  },
+  {
+   "id": "pipo",
+   "x": 66,
+   "y": 30,
+   "cloak": "c08a3a",
+   "shade": "8a6228",
+   "skin": "e8bf98",
+   "hair": "6a3a1a",
+   "small": true
+  }
+ ],
+ "camps": [
+  {
+   "id": "camp_r3_port",
+   "x": 64,
+   "y": 27,
+   "it": "Falò del Porto",
+   "en": "Harbour Fire"
+  },
+  {
+   "id": "camp_r3_dunes",
+   "x": 30,
+   "y": 18,
+   "it": "Falò delle Dune",
+   "en": "Dunes Fire"
+  },
+  {
+   "id": "camp_r3_east",
+   "x": 100,
+   "y": 18,
+   "it": "Falò della Spiaggia Est",
+   "en": "East Beach Fire"
+  },
+  {
+   "id": "camp_r3_gulls",
+   "x": 109,
+   "y": 55,
+   "it": "Falò dei Gabbiani",
+   "en": "Gull Fire"
+  },
+  {
+   "id": "camp_r3_reef",
+   "x": 62,
+   "y": 81,
+   "it": "Falò dello Scoglio",
+   "en": "Reef Fire"
+  }
+ ],
+ "views": [
+  {
+   "id": "r3_survey_lighthouse",
+   "x": 25,
+   "y": 55,
+   "it": "Faro della Costa",
+   "en": "Coast Lighthouse"
+  },
+  {
+   "id": "r3_survey_gulls",
+   "x": 111,
+   "y": 57,
+   "it": "Scogliera dei Gabbiani",
+   "en": "Gull Cliffs"
+  },
+  {
+   "id": "r3_survey_dunes",
+   "x": 30,
+   "y": 12,
+   "it": "Dune del Sale",
+   "en": "Salt Dunes"
+  },
+  {
+   "id": "r3_survey_reef",
+   "x": 63,
+   "y": 83,
+   "it": "Scoglio del Relitto",
+   "en": "Wreck Reef"
+  }
+ ],
+ "steles": [
+  {
+   "id": "r3_stele_1",
+   "x": 26,
+   "y": 54,
+   "it": "Il mare non cancella: copia. Ogni onda è una mappa della precedente, solo un po' sbagliata.",
+   "en": "The sea does not erase: it copies. Every wave is a map of the one before, only slightly wrong."
+  },
+  {
+   "id": "r3_stele_2",
+   "x": 112,
+   "y": 54,
+   "it": "I gabbiani conoscono tre venti. Il quarto lo tengono segreto.",
+   "en": "Gulls know three winds. They keep the fourth a secret."
+  },
+  {
+   "id": "r3_stele_3",
+   "x": 12,
+   "y": 44,
+   "it": "Qui gli esiliati di Sel scrissero i nomi delle isole che volevano. Alcune, dicono, sono comparse.",
+   "en": "Here the exiles of Sel wrote the names of the islands they wanted. Some, they say, appeared."
+  }
+ ],
+ "chests": [
+  {
+   "id": "r3_compass",
+   "x": 41,
+   "y": 97,
+   "loot": [
+    "flag:item_compass"
+   ]
+  },
+  {
+   "id": "r3_wreck_gold",
+   "x": 35,
+   "y": 88,
+   "loot": [
+    "coins:60",
+    "potion:heal:1"
+   ]
+  },
+  {
+   "id": "r3_shell_1",
+   "x": 6,
+   "y": 104,
+   "loot": [
+    "flag:shell_1"
+   ]
+  },
+  {
+   "id": "r3_shell_2",
+   "x": 47,
+   "y": 105,
+   "loot": [
+    "flag:shell_2",
+    "coins:20"
+   ]
+  },
+  {
+   "id": "r3_shell_3",
+   "x": 8,
+   "y": 42,
+   "loot": [
+    "flag:shell_3"
+   ]
+  },
+  {
+   "id": "r3_lighthouse",
+   "x": 22,
+   "y": 54,
+   "loot": [
+    "arrows:20",
+    "potion:speed:1"
+   ]
+  },
+  {
+   "id": "r3_gulls",
+   "x": 113,
+   "y": 57,
+   "loot": [
+    "heart"
+   ]
+  },
+  {
+   "id": "r3_dunes",
+   "x": 46,
+   "y": 8,
+   "loot": [
+    "coins:35"
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "x": 61,
+   "y": 27,
+   "it": "Porto Sghembo. Le maree cambiano la costa due volte al giorno: guarda l'indicatore in alto.",
+   "en": "Crooked Harbour. The tides change the coast twice a day: watch the indicator at the top."
+  },
+  {
+   "x": 22,
+   "y": 25,
+   "it": "Grotta Marina: si entra solo con la bassa marea.",
+   "en": "Sea Cave: only reachable at low tide."
+  }
+ ],
+ "spawns": [
+  {
+   "kind": "crab",
+   "x": 95,
+   "y": 40
+  },
+  {
+   "kind": "crab",
+   "x": 104,
+   "y": 44
+  },
+  {
+   "kind": "crab",
+   "x": 118,
+   "y": 38
+  },
+  {
+   "kind": "crab",
+   "x": 98,
+   "y": 52
+  },
+  {
+   "kind": "crab",
+   "x": 120,
+   "y": 50
+  },
+  {
+   "kind": "siren",
+   "x": 34,
+   "y": 60
+  },
+  {
+   "kind": "siren",
+   "x": 80,
+   "y": 58
+  },
+  {
+   "kind": "siren",
+   "x": 90,
+   "y": 74
+  },
+  {
+   "kind": "siren",
+   "x": 50,
+   "y": 76
+  },
+  {
+   "kind": "ghost",
+   "x": 30,
+   "y": 90
+  },
+  {
+   "kind": "ghost",
+   "x": 35,
+   "y": 96
+  },
+  {
+   "kind": "ghost",
+   "x": 22,
+   "y": 97
+  },
+  {
+   "kind": "ghost",
+   "x": 40,
+   "y": 22
+  },
+  {
+   "kind": "crab",
+   "x": 6,
+   "y": 90
+  },
+  {
+   "kind": "crab",
+   "x": 7,
+   "y": 98
+  },
+  {
+   "kind": "crab",
+   "x": 22,
+   "y": 78
+  },
+  {
+   "kind": "bat",
+   "x": 9,
+   "y": 44
+  },
+  {
+   "kind": "bat",
+   "x": 13,
+   "y": 41
+  },
+  {
+   "kind": "slime",
+   "x": 40,
+   "y": 12
+  },
+  {
+   "kind": "slime",
+   "x": 80,
+   "y": 12
+  },
+  {
+   "kind": "wolf",
+   "x": 20,
+   "y": 10
+  },
+  {
+   "kind": "crab",
+   "x": 112,
+   "y": 46,
+   "id": "mb_crab_king",
+   "it": "Granchio Re",
+   "en": "Crab King",
+   "hp": 3,
+   "drop": "item_shellguard"
+  }
+ ],
+ "areas": [
+  {
+   "tag": "underwater",
+   "it": "Fondale dei Relitti",
+   "en": "Wreck Seabed",
+   "shape": "rect",
+   "x": 0,
+   "y": 70,
+   "w": 53,
+   "h": 42
+  },
+  {
+   "tag": "cave",
+   "it": "Grotta Marina",
+   "en": "Sea Cave",
+   "shape": "rect",
+   "x": 3,
+   "y": 38,
+   "w": 15,
+   "h": 11
+  },
+  {
+   "tag": "abyss",
+   "it": "Gola del Leviatano",
+   "en": "Leviathan's Maw",
+   "shape": "ellipse",
+   "x": 104,
+   "y": 96,
+   "w": 12,
+   "h": 12
+  },
+  {
+   "tag": "abyss",
+   "it": "Gola del Leviatano",
+   "en": "Leviathan's Maw",
+   "shape": "rect",
+   "x": 88,
+   "y": 84,
+   "w": 33,
+   "h": 28
+  },
+  {
+   "tag": "gulls",
+   "it": "Scogliera dei Gabbiani",
+   "en": "Gull Cliffs",
+   "shape": "ellipse",
+   "x": 110,
+   "y": 56,
+   "w": 6,
+   "h": 6
+  },
+  {
+   "tag": "tidal",
+   "it": "Piane di Marea",
+   "en": "Tidal Flats",
+   "shape": "rect",
+   "x": 84,
+   "y": 26,
+   "w": 44,
+   "h": 38
+  },
+  {
+   "tag": "village",
+   "it": "Porto Sghembo",
+   "en": "Crooked Harbour",
+   "shape": "ellipse",
+   "x": 64,
+   "y": 39,
+   "w": 17,
+   "h": 11
+  },
+  {
+   "tag": "lighthouse",
+   "it": "Faro della Costa",
+   "en": "Coast Lighthouse",
+   "shape": "ellipse",
+   "x": 24,
+   "y": 56,
+   "w": 6,
+   "h": 6
+  },
+  {
+   "tag": "bay",
+   "it": "Baia dei Relitti",
+   "en": "Bay of Wrecks",
+   "shape": "rect",
+   "x": 0,
+   "y": 30,
+   "w": 128,
+   "h": 38
+  },
+  {
+   "tag": "sea",
+   "it": "Mare Aperto",
+   "en": "Open Sea",
+   "shape": "rect",
+   "x": 0,
+   "y": 66,
+   "w": 128,
+   "h": 46
+  },
+  {
+   "tag": "dunes",
+   "it": "Dune del Sale",
+   "en": "Salt Dunes",
+   "shape": "rect",
+   "x": 0,
+   "y": 0,
+   "w": 128,
+   "h": 112
+  }
+ ],
+ "progression": [
+  {
+   "target": [
+    41,
+    97
+   ],
+   "without": "mask",
+   "note": "bussola solo immergendosi"
+  },
+  {
+   "target": [
+    104,
+    96
+   ],
+   "without": "gate",
+   "note": "arena solo con la bussola"
+  },
+  {
+   "target": [
+    111,
+    57
+   ],
+   "without": "lowtide+boat",
+   "note": "Scogliera dei Gabbiani solo con la bassa marea (o la barca)"
+  },
+  {
+   "target": [
+    62,
+    81
+   ],
+   "without": "sail",
+   "note": "scoglio del relitto solo con la vela"
+  },
+  {
+   "target": [
+    8,
+    42
+   ],
+   "without": "lantern",
+   "note": "Grotta Marina solo con la lanterna"
+  }
+ ]
+}

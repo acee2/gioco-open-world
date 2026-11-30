@@ -258,7 +258,7 @@ region = {
     "boss": {"kind": "furnace", "center": [96, 96], "flag": "r2_boss_defeated"},
     "gateItem": "item_ember", "gateFlag": "r2_gate_open",
     "exits": [{"x": 64, "y": 1, "to": "region1", "tx": 98, "ty": 108},
-              {"x": 96, "y": 110, "to": "region3", "tx": 0, "ty": 0, "requires": "r2_boss_defeated"}],
+              {"x": 96, "y": 110, "to": "region3", "tx": 64, "ty": 3, "requires": "r2_boss_defeated"}],
     "notes": notes, "levers": levers, "carts": carts, "snowPiles": snowPiles,
     "npcs": npcs,
     "camps": [{"id": c[0], "x": c[1], "y": c[2], "it": c[3], "en": c[4]} for c in camps],

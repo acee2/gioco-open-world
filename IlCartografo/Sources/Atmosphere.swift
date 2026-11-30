@@ -131,7 +131,9 @@ extension GameScene {
         if tag == "peak" { fogA = 0.16 }
         if tag == "ash" || tag == "lava" { fogA = 0.13 }
         if tag == "pines" || tag == "slopes" || tag == "furnace" { fogA = 0.1 }
-        if inCave { fogA = 0 }
+        if inCave || tag == "underwater" { fogA = 0 }
+        if tag == "bay" || tag == "sea" { fogA = 0.1 }
+        if tag == "abyss" { fogA = 0.2 }
         fogA *= 1 + night * 0.5
         for f in fog {
             f.node.position = f.node.position + f.vel * CGFloat(dt)
@@ -151,7 +153,10 @@ extension GameScene {
         snowEmitter?.position = cam.position + CGPoint(x: 0, y: vh / 2 + 20)
         snowEmitter?.particleBirthRate = cold ? ((area?.isWindy ?? false) ? 26 : 14) : 0
         snowEmitter?.xAcceleration = gustLeft > 0 ? windVec.x * 1.2 : 3
-        if hot {
+        if tag == "underwater" {
+            moteEmitter?.particleBirthRate = 9
+            moteEmitter?.particleColor = SKColor(red: 0.8, green: 0.95, blue: 1, alpha: 1)
+        } else if hot {
             moteEmitter?.particleBirthRate = 6
             moteEmitter?.particleColor = SKColor(red: 1, green: 0.55, blue: 0.2, alpha: 1)
         } else if marsh || pass {
@@ -195,7 +200,8 @@ extension GameScene {
 
     /// Oscurità calcolata a bassa risoluzione con tutte le sorgenti di luce visibili.
     private func updateLighting(_ dt: Double, inCave: Bool, night: CGFloat) {
-        let target: CGFloat = inCave ? 0.93 : night * 0.78
+        let under = Content.isUnderwater(lastTile.x, lastTile.y)
+        let target: CGFloat = inCave ? 0.93 : (under ? 0.6 : night * 0.78)
         darkAlpha += (target - darkAlpha) * CGFloat(min(1, dt * 2))
         for g in windowGlows { g.alpha = darkAlpha * 0.9 }
         for o in objects { o.glow?.alpha = 0.25 + darkAlpha * 0.6 }
@@ -210,7 +216,7 @@ extension GameScene {
         let flick = CGFloat(sin(atmoTime * 9) * 0.04 + sin(atmoTime * 23) * 0.03)
         let lantern = save.has("item_lantern")
         var lights: [(p: CGPoint, r: CGFloat)] = []
-        let pr: CGFloat = (inCave ? 64 : (lantern ? 88 : 54)) * (1 + (lantern ? flick : 0))
+        let pr: CGFloat = under ? 92 : (inCave ? 64 : (lantern ? 88 : 54)) * (1 + (lantern ? flick : 0))
         lights.append((p: player.pos + CGPoint(x: 0, y: 6), r: pr))
         for o in objects {
             switch o.kind {
@@ -245,7 +251,7 @@ extension GameScene {
         let W = 80
         let H = max(20, Int((CGFloat(W) * size.height / max(1, size.width)).rounded()))
         let c = PixelCanvas(W, H)
-        let base = RGBA(0x05060f)
+        let base = under ? RGBA(0x03182c) : RGBA(0x05060f)
         for j in 0..<H {
             let wy = cy + (0.5 - (CGFloat(j) + 0.5) / CGFloat(H)) * vh
             for i in 0..<W {

@@ -125,6 +125,7 @@ textarea{min-height:140px;font:13px/1.35 ui-monospace,Menlo,monospace}
 {
 const START = __REGION__;
 const REGION2 = __REGION2__;
+const REGION3 = __REGION3__;
 const TILES = [
  ["grass",".","#557552","Erba"],["flowers",",","#6f8a5a","Fiori"],["tallGrass","\"","#4a6a47","Erba alta"],["tree","T","#24412f","Albero"],
  ["path","=","#9a8762","Sentiero"],["water","~","#2a5577","Acqua"],["shallow","-","#4a7f92","Bassa"],["sand",":","#bcae84","Sabbia"],
@@ -135,13 +136,15 @@ const TILES = [
  ["mistWall","M","#e0dcf6","Nebbia"],["bossGate","G","#8fe3e8","Cancello"],
  ["snow","s","#d0d4de","Neve"],["snowTree","P","#2f4a40","Pino innevato"],["basalt","k","#3e3a44","Basalto"],["lava","L","#e8642a","Lava"],
  ["chasm","V","#0c0a10","Crepaccio"],["grapplePost","I","#d9b44a","Palo rampino"],["mineFloor","m","#6a5a48","Miniera"],["mineWall","Q","#241e1c","Muro miniera"],
- ["rail","r","#9a9aa6","Binario"],["ropeBridge","B","#a07040","Ponte di corda"],["mineGate","g","#8a6a44","Cancello miniera"]];
+ ["rail","r","#9a9aa6","Binario"],["ropeBridge","B","#a07040","Ponte di corda"],["mineGate","g","#8a6a44","Cancello miniera"],
+ ["sea","S","#163a5c","Mare aperto"],["tidal","t","#a89a70","Marea"],["seabed","u","#4a6a7a","Fondale"],["coral","c","#6a2a48","Corallo"],
+ ["kelp","K","#3a6a50","Alghe"],["wreckWall","Z","#3a2a20","Scafo"],["wreckFloor","z","#5a5040","Ponte del relitto"]];
 const COLOR = {}, NAME = {};
 TILES.forEach(t => { COLOR[t[1]] = t[2]; NAME[t[1]] = t[3]; });
-const SOLID = new Set(["tree","deadTree","rock","cliff","caveWall","ruinsWall","houseWall","roof","door","fence","mistWall","bossGate","snowTree","grapplePost","mineWall","chasm","rail","lava","mineGate"]);
-const GATED = {water:"boat",ropeAnchor:"rope",caveEntrance:"lantern",bossGate:"gate",mistWall:"mist",mineGate:"lever"};
-const ABIL = [["boat","Barca"],["rope","Corda"],["lantern","Lanterna"],["gate","Cancello"],["mist","Nebbia"],["hook","Rampino"],["lever","Leve"]];
-const ALLAB = ["boat","rope","lantern","gate","mist","hook","lever"];
+const SOLID = new Set(["tree","deadTree","rock","cliff","caveWall","ruinsWall","houseWall","roof","door","fence","mistWall","bossGate","snowTree","grapplePost","mineWall","chasm","rail","lava","mineGate","coral","wreckWall"]);
+const GATED = {water:"boat",ropeAnchor:"rope",caveEntrance:"lantern",bossGate:"gate",mistWall:"mist",mineGate:"lever",sea:"sail",tidal:"lowtide"};
+const ABIL = [["boat","Barca"],["sail","Vela"],["rope","Corda"],["lantern","Lanterna"],["gate","Cancello"],["mist","Nebbia"],["hook","Rampino"],["lever","Leve"],["lowtide","Bassa marea"],["mask","Maschera"]];
+const ALLAB = ["boat","rope","lantern","gate","mist","hook","lever","sail","lowtide","mask"];
 const OBJ = {
   camps:{label:"Falò",color:"#f2a541",make:(x,y,n)=>({id:"camp_"+n,x,y,it:"Nuovo falò",en:"New fire"})},
   views:{label:"Rilievo",color:"#ffd84d",make:(x,y,n)=>({id:"survey_"+n,x,y,it:"Nuovo rilievo",en:"New outlook"})},
@@ -151,7 +154,7 @@ const OBJ = {
   signs:{label:"Cartello",color:"#c08a5a",make:(x,y)=>({x,y,it:"Testo del cartello.",en:"Sign text."})},
   spawns:{label:"Nemico",color:"#e06b66",make:(x,y)=>({kind:"slime",x,y})},
 };
-const KINDS = ["slime","marshSlime","wolf","bat","skeleton","wisp","golem","salamander","crow","miner"];
+const KINDS = ["slime","marshSlime","wolf","bat","skeleton","wisp","golem","salamander","crow","miner","crab","siren","ghost"];
 
 let R, grid, zoom = 6, tool = "paint", tile = ".", sel = null, drag = null, rectStart = null;
 let showAreas = false, showReach = false, abilities = new Set(ALLAB);
@@ -191,6 +194,8 @@ function allObjects(){
   (R.carts||[]).forEach(c=>{ list.push({k:"extra",name:"carrello "+c.id,o:c.a,x:c.a[0],y:c.a[1],color:"#c8c8d8"}); list.push({k:"extra",name:"carrello "+c.id,o:c.b,x:c.b[0],y:c.b[1],color:"#c8c8d8"}); });
   (R.exits||[]).forEach(e=>list.push({k:"extra",name:"uscita → "+e.to,o:e,x:e.x,y:e.y,color:"#5aa0ff"}));
   (R.notes||[]).forEach(n=>list.push({k:"extra",name:"pagina "+n.id,o:n,x:n.x,y:n.y,color:"#f4e0b0"}));
+  (R.dives||[]).forEach(d=>{ list.push({k:"extra",name:"immersione "+d.id,o:d.surface,x:d.surface[0],y:d.surface[1],color:"#9fe8ff"}); list.push({k:"extra",name:"fondale "+d.id,o:d.under,x:d.under[0],y:d.under[1],color:"#9fe8ff"}); });
+  (R.airPockets||[]).forEach(a=>list.push({k:"extra",name:"sacca d'aria",o:a,x:a[0],y:a[1],color:"#e0f8ff"}));
   return list;
 }
 function draw(){
@@ -321,7 +326,7 @@ function renderProps(){
 }
 function fillAdv(){
   $("adv").value = JSON.stringify({points:R.points, gateTiles:R.gateTiles, mistTiles:R.mistTiles, boss:R.boss||null, gateItem:R.gateItem||null, gateFlag:R.gateFlag||null,
-    exits:R.exits||[], notes:R.notes||[], levers:R.levers||[], carts:R.carts||[], snowPiles:R.snowPiles||[], areas:R.areas, cliffLine:R.cliffLine||null, progression:R.progression||[]}, null, 1);
+    exits:R.exits||[], notes:R.notes||[], levers:R.levers||[], carts:R.carts||[], snowPiles:R.snowPiles||[], dives:R.dives||[], airPockets:R.airPockets||[], areas:R.areas, cliffLine:R.cliffLine||null, progression:R.progression||[]}, null, 1);
 }
 $("advApply").onclick = ()=>{
   try {
@@ -335,9 +340,10 @@ $("advApply").onclick = ()=>{
 
 function reach(ab){
   const seen = new Set(), q = [[R.spawn[0],R.spawn[1]]]; seen.add(R.spawn[0]+","+R.spawn[1]);
-  const ok = t => GATED[t] ? ab.has(GATED[t]) : !SOLID.has(t);
+  const ok = t => t==="tidal" ? (ab.has("lowtide")||ab.has("boat")||ab.has("sail")) : t==="water" ? (ab.has("boat")||ab.has("sail")) : GATED[t] ? ab.has(GATED[t]) : !SOLID.has(t);
   const stations = {};
   for (const c of R.carts||[]){ (stations[c.a.join(",")] ||= []).push(c.b); (stations[c.b.join(",")] ||= []).push(c.a); }
+  if (ab.has("mask")) for (const d of R.dives||[]){ (stations[d.surface.join(",")] ||= []).push(d.under); (stations[d.under.join(",")] ||= []).push(d.surface); }
   const push = (nx,ny)=>{ const key=nx+","+ny; if (nx<0||ny<0||nx>=R.width||ny>=R.height||seen.has(key)) return; seen.add(key); q.push([nx,ny]); };
   while (q.length){
     const [x,y] = q.shift();
@@ -371,7 +377,7 @@ function check(){
     }
   }
   for (const c of R.progression||[]){
-    const ab = new Set(ALLAB); ab.delete(c.without);
+    const ab = new Set(ALLAB); for (const w of c.without.split("+")) ab.delete(w); if (!ab.has("boat")) ab.delete("sail");
     if (near(c.target[0],c.target[1],reach(ab))) out.push(["err",`Progressione rotta: ${c.note}`]);
     else out.push(["ok",`Blocco ok: ${c.note}`]);
   }
@@ -397,10 +403,11 @@ $("exportBtn").onclick = ()=>{
   };
 };
 $("importBtn").onclick = ()=>{
-  modal(`<h3>Importa una regione</h3><p class="note">Incolla il contenuto di un file di regione (.json).</p><textarea id="inTxt"></textarea><div class="row" style="margin-top:10px"><button class="primary" id="doImport">Carica</button><button id="reset1">Brumafonda</button><button id="reset2">Montagne di Cenere</button><button id="closeBtn">Chiudi</button></div><p class="note err" id="inMsg"></p>`);
+  modal(`<h3>Importa una regione</h3><p class="note">Incolla il contenuto di un file di regione (.json).</p><textarea id="inTxt"></textarea><div class="row" style="margin-top:10px"><button class="primary" id="doImport">Carica</button><button id="reset1">Brumafonda</button><button id="reset2">Montagne di Cenere</button><button id="reset3">Costa dei Naufragi</button><button id="closeBtn">Chiudi</button></div><p class="note err" id="inMsg"></p>`);
   $("closeBtn").onclick = closeModal;
   $("reset1").onclick = ()=>{ snapshot(); load(START); closeModal(); };
   $("reset2").onclick = ()=>{ if (!REGION2) return; snapshot(); load(REGION2); closeModal(); };
+  $("reset3").onclick = ()=>{ if (!REGION3) return; snapshot(); load(REGION3); closeModal(); };
   $("doImport").onclick = ()=>{ try { const r = JSON.parse($("inTxt").value); if (!r.rows||!r.width) throw new Error("mancano rows/width"); snapshot(); load(r); closeModal(); } catch(e){ $("inMsg").textContent = "Non valido: " + e.message; } };
 };
 $("newBtn").onclick = ()=>{

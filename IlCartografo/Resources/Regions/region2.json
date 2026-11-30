@@ -236,8 +236,8 @@
    "x": 96,
    "y": 110,
    "to": "region3",
-   "tx": 0,
-   "ty": 0,
+   "tx": 64,
+   "ty": 3,
    "requires": "r2_boss_defeated"
   }
  ],

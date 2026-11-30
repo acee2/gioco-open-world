@@ -14,6 +14,8 @@ final class Player {
     var facing: Dir = .down
     var anim = 0.0
     var moving = false
+    var hasSail = false
+    let sailSprite = SKSpriteNode(texture: Art.sail)
 
     init(pos: CGPoint) {
         self.pos = pos
@@ -30,6 +32,11 @@ final class Player {
         node.addChild(sprite)
         node.addChild(boat)
         node.addChild(shield)
+        sailSprite.anchorPoint = CGPoint(x: 0.5, y: 0)
+        sailSprite.position = CGPoint(x: -1, y: 0)
+        sailSprite.zPosition = -0.05
+        sailSprite.isHidden = true
+        node.addChild(sailSprite)
     }
 
     func refresh(dt: Double, onWater: Bool, shielding: Bool) {
@@ -44,6 +51,7 @@ final class Player {
         sprite.texture = Art.player[key]![frame]
         sprite.xScale = facing == .left ? -1 : 1
         boat.isHidden = !onWater
+        sailSprite.isHidden = !(onWater && hasSail)
         shadow.isHidden = onWater
         sprite.position.y = onWater ? -1 : -5
         shield.isHidden = !shielding
@@ -82,6 +90,8 @@ final class Enemy {
     let miniId: String?
     let miniName: String?
     let drop: String?
+    /// I pirati fantasma a tratti diventano incorporei.
+    var isPhased: Bool { kind == .ghost && sin(anim * 1.6 + phase) > 0.55 }
 
     init(kind: EnemyKind, pos: CGPoint, diff: Difficulty, elite: Bool = false, mini: SpawnDef? = nil) {
         self.kind = kind
@@ -118,6 +128,7 @@ final class Enemy {
             if abs(dir.x) > 0.1 { sprite.xScale = dir.x < 0 ? -1 : 1 }
         }
         if kind.flies { sprite.position.y = 4 + CGFloat(sin(anim * 4 + phase)) * 2 }
+        if kind == .ghost { sprite.alpha = isPhased ? 0.22 : 0.82 }
         flash = max(0, flash - dt)
         if flash > 0 {
             sprite.color = .white
@@ -161,17 +172,22 @@ final class Boss {
     var hotMsgT = 0.0
 
     var isFurnace: Bool { kind == "furnace" }
+    var isLeviathan: Bool { kind == "leviathan" }
+    var surfaced = false
+    var stateT = 2.0
+    var nextPos = CGPoint.zero
+    var bubbles: SKNode?
 
     init(at p: CGPoint, diff: Difficulty, kind: String) {
         self.kind = kind
         home = p
         pos = p
-        sprite = SKSpriteNode(texture: kind == "furnace" ? Art.furnace[0] : Art.boss[0])
-        maxHP = Int(((kind == "furnace" ? 30 : 36) * diff.enemyHP).rounded())
+        sprite = SKSpriteNode(texture: kind == "furnace" ? Art.furnace[0] : (kind == "leviathan" ? Art.leviathan[0] : Art.boss[0]))
+        maxHP = Int(((kind == "furnace" ? 30 : (kind == "leviathan" ? 32 : 36)) * diff.enemyHP).rounded())
         hp = maxHP
         sprite.anchorPoint = CGPoint(x: 0.5, y: 0)
         sprite.position = CGPoint(x: 0, y: -6)
-        sprite.size = kind == "furnace" ? CGSize(width: 60, height: 60) : CGSize(width: 40, height: 40)
+        sprite.size = kind == "furnace" ? CGSize(width: 60, height: 60) : (kind == "leviathan" ? CGSize(width: 66, height: 66) : CGSize(width: 40, height: 40))
         glow.size = kind == "furnace" ? CGSize(width: 150, height: 150) : CGSize(width: 110, height: 110)
         glow.color = kind == "furnace" ? SKColor(red: 1, green: 0.45, blue: 0.15, alpha: 1) : SKColor(red: 0.56, green: 0.89, blue: 0.91, alpha: 1)
         glow.colorBlendFactor = 1
@@ -190,7 +206,7 @@ final class Boss {
 
     func refresh(dt: Double) {
         anim += dt
-        let frames = isFurnace ? Art.furnace : Art.boss
+        let frames = isFurnace ? Art.furnace : (isLeviathan ? Art.leviathan : Art.boss)
         sprite.texture = frames[Int(anim * 2.5) % 2]
         flash = max(0, flash - dt)
         cooled = max(0, cooled - dt)
@@ -217,7 +233,7 @@ final class Projectile {
     var pos: CGPoint
     var vel: CGPoint
     let damage: Int
-    let fromPlayer: Bool
+    var fromPlayer: Bool
     var life: Double
     let isOrb: Bool
     var isSnow = false
@@ -276,6 +292,8 @@ enum ObjKind {
     case lever(LeverDef)
     case cart(CartDef, Int)
     case snowPile(Int)
+    case dive(DiveDef, Int)
+    case air(Int)
 }
 
 final class WorldObject {
@@ -310,6 +328,8 @@ final class WorldObject {
         case .lever: return L.t("Tira", "Pull")
         case .cart: return L.t("Sali", "Ride")
         case .snowPile: return L.t("Neve", "Snow")
+        case .dive(_, let end): return end == 0 ? L.t("Immergiti", "Dive") : L.t("Risali", "Surface")
+        case .air: return ""
         }
     }
 }

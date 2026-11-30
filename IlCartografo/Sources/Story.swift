@@ -111,8 +111,15 @@ extension GameScene {
         case .lever(let l): pullLever(l, obj: o)
         case .cart(let c, let end): rideCart(c, end: end)
         case .snowPile(let i): takeSnow(i, obj: o)
+        case .dive(let d, let end): useDive(d, end: end)
+        case .air: break
         case .cat: takeCat(o)
-        case .gate: if Content.regionId == "region2" { useGateR2() } else { useGate() }
+        case .gate:
+            switch Content.regionId {
+            case "region2": useGateR2()
+            case "region3": useGateR3()
+            default: useGate()
+            }
         case .exit(let e): useExit(e)
         }
     }
@@ -236,6 +243,11 @@ extension GameScene {
         case "item_cloak": return L.t("Mantello foderato", "Fur-lined cloak")
         case "item_ember": return L.t("Cuore di Brace", "Ember Heart")
         case "item_spear": return Weapon.spear.name
+        case "item_sail": return L.t("Vela della Capitana", "Captain's sail")
+        case "item_mask": return L.t("Maschera da palombaro", "Diving mask")
+        case "item_compass": return L.t("Bussola della Stella Polare", "Pole Star Compass")
+        case "item_shellguard": return L.t("Scudo di conchiglia", "Shell shield")
+        case "shell_1", "shell_2", "shell_3": return L.t("una Conchiglia cantante", "a Singing shell")
         case "item_axe": return Weapon.axe.name
         case "item_staff": return Weapon.staff.name + L.t(" (equipaggialo dall'inventario)", " (equip it from the inventory)")
         case "crystal_1", "crystal_2", "crystal_3": return L.t("un Cristallo di brina", "a Frost crystal")
@@ -253,6 +265,16 @@ extension GameScene {
 
     func journalPage(_ id: String) -> [(String, String)] {
         switch id {
+        case "item_page5":
+            let t = L.t("Diario di Orsino, pagina 5", "Orsino's journal, page 5")
+            return [
+                (t, L.t("«La Stella Polare era la nave degli esiliati di Sel. La sua Bussola non indica il nord: indica ciò che manca sulla mappa.»",
+                        "\"The Pole Star was the ship of Sel's exiles. Its Compass does not point north: it points to what is missing from the map.\"")),
+                (t, L.t("«Il Cancellatore ha affondato la nave per prenderla. Non c'è riuscito: l'ho nascosta in cabina, sotto il ponte.»",
+                        "\"The Eraser sank the ship to take it. It failed: I hid it in the cabin, below deck.\"")),
+                (t, L.t("«Il Leviatano custodisce il varco verso il deserto. Non è cattivo: ha solo fame di sale e di rotte nuove.»",
+                        "\"The Leviathan guards the passage to the desert. It is not wicked: it just hungers for salt and new routes.\"")),
+            ]
         case "item_page3":
             let t = L.t("Diario di Orsino, pagina 3", "Orsino's journal, page 3")
             return [

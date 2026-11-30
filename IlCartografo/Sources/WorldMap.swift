@@ -11,11 +11,12 @@ enum Tile: UInt8, CaseIterable {
     case cliff, ropeAnchor, caveFloor, caveWall, caveEntrance, ruinsFloor, ruinsWall, stoneFloor
     case houseWall, roof, door, fence, bridge, mistWall, bossGate
     case snow, snowTree, basalt, lava, chasm, grapplePost, mineFloor, mineWall, rail, ropeBridge, mineGate
+    case sea, tidal, seabed, coral, kelp, wreckWall, wreckFloor
 
     var solid: Bool {
         switch self {
         case .tree, .deadTree, .rock, .cliff, .caveWall, .ruinsWall, .houseWall, .roof, .door, .fence, .mistWall, .bossGate,
-             .snowTree, .grapplePost, .mineWall, .chasm, .rail, .mineGate:
+             .snowTree, .grapplePost, .mineWall, .chasm, .rail, .mineGate, .coral, .wreckWall:
             return true
         default:
             return false
@@ -28,6 +29,9 @@ enum Tile: UInt8, CaseIterable {
         case .shallow: return 0.75
         case .tallGrass: return 0.92
         case .snow: return 0.88
+        case .seabed, .wreckFloor: return 0.85
+        case .kelp: return 0.7
+        case .tidal: return 0.9
         case .path, .stoneFloor, .bridge, .ropeBridge, .mineFloor: return 1.08
         default: return 1
         }
@@ -67,6 +71,13 @@ enum Tile: UInt8, CaseIterable {
         case .rail: return RGBA(0x9a9aa6)
         case .ropeBridge: return RGBA(0xa07040)
         case .mineGate: return RGBA(0x8a6a44)
+        case .sea: return RGBA(0x163a5c)
+        case .tidal: return RGBA(0xa89a70)
+        case .seabed: return RGBA(0x4a6a7a)
+        case .coral: return RGBA(0x6a2a48)
+        case .kelp: return RGBA(0x3a6a50)
+        case .wreckWall: return RGBA(0x3a2a20)
+        case .wreckFloor: return RGBA(0x5a5040)
         }
     }
 }
@@ -112,7 +123,13 @@ final class WorldMap {
 
     // MARK: Modifiche persistenti
 
-    var floorAround: Tile { Content.regionId == "region2" ? .basalt : .stoneFloor }
+    var floorAround: Tile {
+        switch Content.regionId {
+        case "region2": return .basalt
+        case "region3": return .sea
+        default: return .stoneFloor
+        }
+    }
 
     func applyFlags(_ save: SaveData) {
         let open = save.has(Content.gateFlag)

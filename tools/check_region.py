@@ -11,10 +11,11 @@ import json, sys
 from collections import deque
 
 SOLID = {"tree", "deadTree", "rock", "cliff", "caveWall", "ruinsWall", "houseWall", "roof", "door", "fence",
-         "mistWall", "bossGate", "snowTree", "grapplePost", "mineWall", "chasm", "rail", "lava", "mineGate"}
-GATED = {"water": "boat", "ropeAnchor": "rope", "caveEntrance": "lantern", "bossGate": "gate", "mistWall": "mist", "mineGate": "lever"}
-ALL = {"boat", "rope", "lantern", "gate", "mist", "hook", "lever"}
-ENEMIES = {"slime", "marshSlime", "wolf", "bat", "skeleton", "wisp", "golem", "salamander", "crow", "miner"}
+         "mistWall", "bossGate", "snowTree", "grapplePost", "mineWall", "chasm", "rail", "lava", "mineGate", "coral", "wreckWall"}
+GATED = {"water": "boat", "ropeAnchor": "rope", "caveEntrance": "lantern", "bossGate": "gate", "mistWall": "mist", "mineGate": "lever",
+         "sea": "sail", "tidal": "lowtide"}
+ALL = {"boat", "rope", "lantern", "gate", "mist", "hook", "lever", "sail", "lowtide", "mask"}
+ENEMIES = {"slime", "marshSlime", "wolf", "bat", "skeleton", "wisp", "golem", "salamander", "crow", "miner", "crab", "siren", "ghost"}
 LOOT = {"coins", "heart", "flag", "potion", "arrows", "scrap", "sword"}
 
 def load(path):
@@ -31,6 +32,8 @@ def reach(r, abilities, start=None):
     W, H = r["width"], r["height"]
     tile = make_tile(r)
     def ok(t):
+        if t == "tidal": return "lowtide" in abilities or "boat" in abilities or "sail" in abilities
+        if t == "water": return "boat" in abilities or "sail" in abilities
         if t in GATED: return GATED[t] in abilities
         return t not in SOLID
     stations = {}
@@ -38,6 +41,11 @@ def reach(r, abilities, start=None):
         a, b = tuple(c["a"]), tuple(c["b"])
         stations.setdefault(a, []).append(b)
         stations.setdefault(b, []).append(a)
+    if "mask" in abilities:
+        for d in r.get("dives", []):
+            a, b = tuple(d["surface"]), tuple(d["under"])
+            stations.setdefault(a, []).append(b)
+            stations.setdefault(b, []).append(a)
     s = tuple(start or r["spawn"])
     seen = {s}
     q = deque([s])
@@ -88,6 +96,11 @@ def check(path):
                 if not near(tuple(p), full): errs.append(f"{group} '{oid}' {tuple(p)} non raggiungibile")
     for s in r.get("signs", []):
         if not near((s["x"], s["y"]), full): errs.append(f"cartello ({s['x']},{s['y']}) non raggiungibile")
+    for p in r.get("airPockets", []):
+        if not near(tuple(p), full): errs.append(f"sacca d'aria {p} non raggiungibile")
+    for d in r.get("dives", []):
+        for p in (d["surface"], d["under"]):
+            if not near(tuple(p), full): errs.append(f"immersione '{d['id']}' {p} non raggiungibile")
     for p in r.get("snowPiles", []):
         if not near(tuple(p), full): errs.append(f"mucchio di neve {p} non raggiungibile")
     for e in r.get("exits", []):
@@ -105,7 +118,9 @@ def check(path):
             if not any(tile(p[0] + dx, p[1] + dy) == "rail" for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 errs.append(f"carrello '{c['id']}': la stazione {p} non tocca un binario")
     for chk in r.get("progression", []):
-        R = reach(r, ALL - {chk["without"]})
+        without = set(chk["without"].split("+"))
+        if "boat" in without: without.add("sail")
+        R = reach(r, ALL - without)
         if near(tuple(chk["target"]), R): errs.append(f"progressione rotta: {chk['note']} (raggiungibile senza {chk['without']})")
     return errs
 
