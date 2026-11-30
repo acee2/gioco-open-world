@@ -17,7 +17,7 @@ extension GameScene {
         case .axe: base = sword + 1
         case .staff: base = 2
         }
-        return base * (strengthT > 0 ? 2 : 1)
+        return base * (strengthT > 0 ? 2 : 1) * (skill("last") && save.hp <= 2 ? 2 : 1)
     }
 
     // MARK: - Attacco normale e combo
@@ -104,8 +104,9 @@ extension GameScene {
     }
 
     func spinAttack() {
-        guard stamina >= 25 else { hud.showMessage(L.t("Ti serve più stamina per il colpo caricato.", "You need more stamina for the charged strike."), duration: 1.2); return }
-        stamina -= 25
+        let cost: CGFloat = skill("heavy") ? 15 : 25
+        guard stamina >= cost else { hud.showMessage(L.t("Ti serve più stamina per il colpo caricato.", "You need more stamina for the charged strike."), duration: 1.2); return }
+        stamina -= cost
         attackCD = 0.5
         Haptics.medium()
         if weapon == .staff {
@@ -130,7 +131,7 @@ extension GameScene {
             worldNode.addChild(s)
             s.run(.sequence([.wait(forDuration: Double(i) * 0.02), .group([.fadeOut(withDuration: 0.22), .scale(to: 1.3, duration: 0.22)]), .removeFromParent()]))
         }
-        let dmg = baseMeleeDamage() * 2
+        let dmg = Int((Double(baseMeleeDamage()) * (skill("heavy") ? 2.5 : 2)).rounded())
         for e in enemies where !e.dead && (e.pos + CGPoint(x: 0, y: 4)).distance(to: player.pos + CGPoint(x: 0, y: 4)) < 30 * max(1, e.node.xScale * 0.8) {
             damageEnemy(e, dmg, from: player.pos, knockback: 260, pierce: weapon == .axe)
         }
@@ -145,14 +146,15 @@ extension GameScene {
         switch s {
         case .poison:
             if poisonT <= 0 { popup(L.t("Veleno!", "Poison!"), at: player.pos + CGPoint(x: 0, y: 28), color: UIStyle.good) }
-            poisonT = 6
+            poisonT = skill("calm") ? 3 : 6
         case .burn:
             if burnT <= 0 { popup(L.t("Bruci!", "Burning!"), at: player.pos + CGPoint(x: 0, y: 28), color: UIStyle.accent) }
-            burnT = 3.6
+            burnT = skill("calm") ? 1.8 : 3.6
         case .frost:
             if frostT <= 0 { popup(L.t("Gelo!", "Frozen!"), at: player.pos + CGPoint(x: 0, y: 28), color: UIStyle.rune) }
-            frostT = 4
+            frostT = skill("calm") ? 2 : 4
         case .confusion:
+            if skill("calm") { return }
             if confuseT <= 0 { popup(L.t("Confuso!", "Confused!"), at: player.pos + CGPoint(x: 0, y: 28), color: SKColor(red: 1, green: 0.6, blue: 0.9, alpha: 1)) }
             confuseT = 3
         }

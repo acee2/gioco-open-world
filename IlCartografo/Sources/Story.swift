@@ -113,6 +113,7 @@ extension GameScene {
         case .snowPile(let i): takeSnow(i, obj: o)
         case .dive(let d, let end): useDive(d, end: end)
         case .air: break
+        case .herb(let id, let ing): gather(id, ing, obj: o)
         case .cat: takeCat(o)
         case .gate:
             switch Content.regionId {
@@ -130,6 +131,7 @@ extension GameScene {
         stamina = 100
         clearStatus()
         respawnEnemies()
+        regrowHerbs()
         storeSave()
         Sound.shared.play("rest")
         Haptics.success()
@@ -155,7 +157,7 @@ extension GameScene {
         ring.zPosition = 44
         worldNode.addChild(ring)
         ring.run(.sequence([.group([.scale(to: 9, duration: 1.2), .fadeOut(withDuration: 1.2)]), .removeFromParent()]))
-        hud.showToast(L.t("Rilievo completato", "Survey complete"), sub: L.t("\(v.it) · +12 monete dalla Gilda", "\(v.en) · +12 coins from the Guild"))
+        hud.showToast(L.t("Rilievo completato", "Survey complete"), sub: L.t("\(v.it) · +12 monete · +1 punto abilità", "\(v.en) · +12 coins · +1 skill point"))
         storeSave()
         run(.sequence([.wait(forDuration: 1.3), .run { [weak self] in self?.openMap(focus: XY(x: v.x, y: v.y)) }]))
     }
@@ -206,7 +208,7 @@ extension GameScene {
                 save.addPotion(k, n)
                 lines.append("\(k.name) ×\(n)")
             case .arrows(let n):
-                save.arrows += n
+                save.addArrows(n)
                 lines.append(L.t("\(n) frecce", "\(n) arrows"))
             case .sword(let lvl):
                 save.swordLevel = max(save.swordLevel, lvl)

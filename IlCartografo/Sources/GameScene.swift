@@ -91,7 +91,7 @@ final class GameScene: SKScene, ModalHost {
     var windTarget: CGFloat = 0.6
     var windChangeT = 20.0
     var air: CGFloat = 45
-    let airMax: CGFloat = 45
+    var airMax: CGFloat { skill("breath") ? 67 : 45 }
     var airDmgT = 0.0
     var airRefillMsgT = 0.0
     let waterTint = SKSpriteNode(color: SKColor(red: 0.05, green: 0.3, blue: 0.5, alpha: 1), size: CGSize(width: 10, height: 10))
@@ -129,6 +129,7 @@ final class GameScene: SKScene, ModalHost {
 
         buildChunks()
         spawnObjects()
+        spawnHerbs()
         player = Player(pos: CGPoint(x: save.px, y: save.py))
         worldNode.addChild(player.node)
         respawnEnemies(nearPlayerToo: true)
@@ -441,7 +442,7 @@ final class GameScene: SKScene, ModalHost {
         save.dayTime = (save.dayTime + dt / 480).truncatingRemainder(dividingBy: 1)
         attackCD -= dt; bowCD -= dt; invuln -= dt; dodgeCD -= dt; blockedMsgT -= dt
         strengthT = max(0, strengthT - dt); speedT = max(0, speedT - dt); wardT = max(0, wardT - dt)
-        stamina = min(100, stamina + CGFloat(24 * dt) * (warmth > 0 ? 1 : 0.15))
+        stamina = min(100, stamina + CGFloat(24 * dt) * (warmth > 0 ? 1 : 0.15) * (skill("vigor") ? 1.4 : 1))
         shake = max(0, shake - dt)
         soupT = max(0, soupT - dt)
         lavaMsgT -= dt
@@ -499,6 +500,8 @@ final class GameScene: SKScene, ModalHost {
         if onWater { speed = sailSpeed(direction: mv) }
         if Content.isUnderwater(tile.x, tile.y) { speed *= 0.85 }
         if speedT > 0 { speed *= 1.45 }
+        if skill("swift") { speed *= 1.08 }
+        if save.has("item_boots") && !onWater { speed *= 1.12 }
         if shielding { speed *= 0.5 }
         if frostT > 0 { speed *= 0.6 }
 
@@ -555,7 +558,7 @@ final class GameScene: SKScene, ModalHost {
         let nt = WorldMap.tileOf(player.pos)
         if nt != lastTile {
             lastTile = nt
-            _ = reveal(nt, r: Content.isCave(nt.x, nt.y) ? 4 : 5)
+            _ = reveal(nt, r: revealRadius)
             let name = Content.regionName(nt.x, nt.y)
             if name != currentRegion {
                 currentRegion = name
@@ -743,8 +746,9 @@ final class GameScene: SKScene, ModalHost {
 
     private func doDodge() {
         guard dodgeCD <= 0, dodgeTime <= 0 else { return }
-        guard stamina >= 28 else { hud.showMessage(L.t("Sei senza fiato!", "Out of breath!"), duration: 1); return }
-        stamina -= 28
+        let dodgeCost: CGFloat = save.has("item_boots") ? 20 : 28
+        guard stamina >= dodgeCost else { hud.showMessage(L.t("Sei senza fiato!", "Out of breath!"), duration: 1); return }
+        stamina -= dodgeCost
         dodgeCD = 0.35
         dodgeTime = 0.22
         invuln = max(invuln, 0.3)
@@ -1150,7 +1154,7 @@ final class GameScene: SKScene, ModalHost {
                 switch pk.kind {
                 case .coin(let n): save.coins += n; Sound.shared.play("coin", volume: 0.4); Haptics.light()
                 case .heart: save.hp = min(save.maxHP, save.hp + 2); Sound.shared.play("pickup", volume: 0.5)
-                case .arrows(let n): save.arrows += n; Sound.shared.play("pickup", volume: 0.5)
+                case .arrows(let n): save.addArrows(n); Sound.shared.play("pickup", volume: 0.5)
                 }
                 pk.life = 0
             }
@@ -1378,6 +1382,7 @@ final class GameScene: SKScene, ModalHost {
         case .note, .cat: return o.node.parent != nil
         case .lever(let l): return !save.has(l.id)
         case .snowPile(let i): return !carryingSnow && (snowPileTimers[i] ?? 0) <= 0 && o.node.parent != nil
+        case .herb: return o.node.parent != nil
         default: return true
         }
     }

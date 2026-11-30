@@ -216,7 +216,8 @@ extension GameScene {
         let flick = CGFloat(sin(atmoTime * 9) * 0.04 + sin(atmoTime * 23) * 0.03)
         let lantern = save.has("item_lantern")
         var lights: [(p: CGPoint, r: CGFloat)] = []
-        let pr: CGFloat = under ? 92 : (inCave ? 64 : (lantern ? 88 : 54)) * (1 + (lantern ? flick : 0))
+        let amber: CGFloat = save.has("item_amberlantern") ? 1.35 : 1
+        let pr: CGFloat = (under ? 92 : (inCave ? 64 : (lantern ? 88 : 54)) * (1 + (lantern ? flick : 0))) * amber
         lights.append((p: player.pos + CGPoint(x: 0, y: 6), r: pr))
         for o in objects {
             switch o.kind {

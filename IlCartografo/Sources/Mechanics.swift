@@ -338,7 +338,7 @@ extension GameScene {
             warmth = min(100, warmth + 30 * fdt)
             freezeT = 0
         } else if cold {
-            let rate: CGFloat = (save.has("item_cloak") ? 0.55 : 1.1) * (nightFactor > 0.5 ? 1.3 : 1)
+            let rate: CGFloat = (save.has("item_cloak") ? 0.55 : 1.1) * (nightFactor > 0.5 ? 1.3 : 1) * (skill("breath") ? 0.7 : 1)
             warmth = max(0, warmth - rate * fdt)
         } else {
             warmth = min(100, warmth + 12 * fdt)

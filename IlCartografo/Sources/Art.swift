@@ -63,6 +63,7 @@ enum Art {
         buildEffects()
         buildRegion2()
         buildRegion3()
+        buildItems()
     }
 
     // MARK: - Tile

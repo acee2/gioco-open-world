@@ -294,6 +294,7 @@ enum ObjKind {
     case snowPile(Int)
     case dive(DiveDef, Int)
     case air(Int)
+    case herb(String, Ingredient)
 }
 
 final class WorldObject {
@@ -330,6 +331,7 @@ final class WorldObject {
         case .snowPile: return L.t("Neve", "Snow")
         case .dive(_, let end): return end == 0 ? L.t("Immergiti", "Dive") : L.t("Risali", "Surface")
         case .air: return ""
+        case .herb: return L.t("Raccogli", "Gather")
         }
     }
 }

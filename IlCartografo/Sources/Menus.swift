@@ -16,21 +16,22 @@ extension GameScene {
     // MARK: - Pausa
 
     func openPause() {
-        let p = panel(L.t("Pausa", "Paused"), w: 420, h: 370)
+        let p = panel(L.t("Pausa", "Paused"), w: 480, h: 320)
+        let pts = skillPoints
         let items: [(String, () -> Void)] = [
             (L.t("Riprendi", "Resume"), { [weak self, weak p] in if let p = p { self?.dismiss(p) } }),
             (L.t("Mappa", "Map"), { [weak self] in self?.openMap() }),
             (L.t("Inventario", "Inventory"), { [weak self] in self?.openInventory() }),
             (L.t("Diario", "Journal"), { [weak self] in self?.openJournal() }),
+            (L.t("Laboratorio", "Workshop"), { [weak self] in self?.openWorkshop(tab: 0) }),
+            (L.t("Abilità", "Skills") + (pts > 0 ? " (\(pts))" : ""), { [weak self] in self?.openSkills() }),
             (L.t("Bestiario", "Bestiary"), { [weak self] in self?.openBestiary() }),
             (L.t("Impostazioni", "Settings"), { [weak self] in self?.openSettings() }),
         ]
-        var y = p.top - 10
-        for (t, a) in items {
-            let b = ButtonNode(t, size: CGSize(width: 240, height: 38), fontSize: 16, action: a)
-            b.position = CGPoint(x: 0, y: y)
+        for (i, (t, a)) in items.enumerated() {
+            let b = ButtonNode(t, size: CGSize(width: 200, height: 38), fontSize: 15, selected: i == 5 && pts > 0, action: a)
+            b.position = CGPoint(x: (i % 2 == 0 ? -105 : 105), y: p.top - 10 - CGFloat(i / 2) * 48)
             p.addButton(b, to: p.content)
-            y -= 46
         }
         let info = makeLabel("\(currentRegion) · \(timeString())", size: 12, color: UIStyle.dim)
         info.position = CGPoint(x: 0, y: p.bottom + 4)
@@ -377,6 +378,128 @@ extension GameScene {
         present(p)
     }
 
+    // MARK: - Laboratorio (alchimia e potenziamenti)
+
+    func openWorkshop(tab: Int) {
+        let p = panel(L.t("Laboratorio", "Workshop"), w: 760, h: 370)
+        let reopen: (Int) -> Void = { [weak self, weak p] t in
+            guard let self = self, let p = p else { return }
+            self.dismiss(p)
+            self.openWorkshop(tab: t)
+        }
+        for (i, t) in [L.t("Pozioni", "Potions"), L.t("Potenziamenti", "Upgrades")].enumerated() {
+            let b = ButtonNode(t, size: CGSize(width: 150, height: 32), fontSize: 14, selected: tab == i) { reopen(i) }
+            b.position = CGPoint(x: p.left + 75 + CGFloat(i) * 160, y: p.top + 4)
+            p.addButton(b, to: p.content)
+        }
+        // scorte di ingredienti
+        let inv = Ingredient.allCases
+        let cellW = (p.panelSize.width - 44) / CGFloat(inv.count)
+        for (i, ing) in inv.enumerated() {
+            let x = p.left + CGFloat(i) * cellW
+            let s = pixelSprite(Art.icons[ing.icon]!, scale: 2)
+            s.position = CGPoint(x: x + 12, y: p.top - 38)
+            p.content.addChild(s)
+            let l = makeLabel("\(save.ingredient(ing))", size: 13, color: save.ingredient(ing) > 0 ? UIStyle.text : UIStyle.dim, font: UIStyle.fontBold, align: .left)
+            l.position = CGPoint(x: x + 28, y: p.top - 32)
+            p.content.addChild(l)
+            let n = makeLabel(ing.name, size: 9, color: UIStyle.dim, font: UIStyle.fontRegular, align: .left)
+            n.position = CGPoint(x: x + 28, y: p.top - 45)
+            p.content.addChild(n)
+        }
+        var y = p.top - 76
+        func row(icon: String, title: String, sub: String, button: String, enabled: Bool, done: Bool, action: @escaping () -> Void) {
+            if let tex = Art.icons[icon] {
+                let s = pixelSprite(tex, scale: 2)
+                s.position = CGPoint(x: p.left + 12, y: y)
+                p.content.addChild(s)
+            }
+            let t = makeLabel(title, size: 13, align: .left)
+            t.position = CGPoint(x: p.left + 32, y: y + 7)
+            p.content.addChild(t)
+            let d = makeLabel(sub, size: 10, color: UIStyle.dim, font: UIStyle.fontRegular, align: .left)
+            d.position = CGPoint(x: p.left + 32, y: y - 8)
+            p.content.addChild(d)
+            let b = ButtonNode(done ? "✓" : button, size: CGSize(width: 110, height: 30), fontSize: 13, selected: enabled, action: action)
+            b.enabled = enabled
+            b.position = CGPoint(x: p.right - 55, y: y)
+            p.addButton(b, to: p.content)
+            y -= 44
+        }
+        if tab == 0 {
+            for r in Progression.recipes {
+                let full = save.potionCount(r.result) >= save.potionCap
+                row(icon: "potion_" + r.result.rawValue, title: r.result.name + "  (\(save.potionCount(r.result))/\(save.potionCap))",
+                    sub: Progression.needsText(r.needs) + (full ? " · " + L.t("borsa piena", "bag full") : ""),
+                    button: L.t("Crea", "Brew") + (skill("alchemist") ? " ×2" : ""), enabled: has(r.needs) && !full, done: false) { [weak self] in
+                    if self?.craft(r) == true { reopen(0) }
+                }
+            }
+        } else {
+            for u in Progression.upgrades {
+                let owned = save.has(u.flag)
+                row(icon: u.icon, title: u.name, sub: owned ? u.desc : u.desc + " · \(u.coins) ◉ + " + Progression.needsText(u.needs),
+                    button: L.t("Costruisci", "Build"), enabled: !owned && save.coins >= u.coins && has(u.needs), done: owned) { [weak self] in
+                    if self?.buildUpgrade(u) == true { reopen(1) }
+                }
+            }
+        }
+        let hint = makeLabel(L.t("Raccogli erbe e minerali sulle mappe: ricrescono quando riposi a un falò. Monete: \(save.coins)",
+                                 "Gather herbs and minerals on the maps: they regrow when you rest at a campfire. Coins: \(save.coins)"),
+                             size: 11, color: UIStyle.dim)
+        hint.position = CGPoint(x: 0, y: p.bottom + 2)
+        p.content.addChild(hint)
+        present(p)
+    }
+
+    // MARK: - Abilità
+
+    func openSkills() {
+        let p = panel(L.t("Abilità", "Skills"), w: 760, h: 370)
+        let branches = [L.t("Esploratore", "Explorer"), L.t("Guerriero", "Warrior"), L.t("Studioso", "Scholar")]
+        let colW = (p.panelSize.width - 44) / 3
+        for (bi, bname) in branches.enumerated() {
+            let x = p.left + CGFloat(bi) * colW + colW / 2
+            let h = makeLabel(bname, size: 15, color: UIStyle.accent, font: UIStyle.fontBold)
+            h.position = CGPoint(x: x, y: p.top)
+            p.content.addChild(h)
+            for s in Progression.skills where s.branch == bi {
+                let owned = skill(s.id)
+                let prevOK = s.tier == 1 || Progression.skills.contains { $0.branch == s.branch && $0.tier == s.tier - 1 && skill($0.id) }
+                let can = !owned && prevOK && skillPoints >= s.tier
+                let y = p.top - 50 - CGFloat(s.tier - 1) * 80
+                let b = ButtonNode(owned ? "✓ " + s.name : s.name + "  (\(s.tier))", size: CGSize(width: colW - 16, height: 34), fontSize: 13,
+                                   selected: owned || can) { [weak self, weak p] in
+                    guard let self = self, let p = p else { return }
+                    if self.learnSkill(s) {
+                        self.dismiss(p)
+                        self.openSkills()
+                    }
+                }
+                b.enabled = owned || can
+                if owned { b.enabled = false; b.alpha = 1 }
+                b.position = CGPoint(x: x, y: y)
+                p.addButton(b, to: p.content)
+                let d = makeParagraph(s.desc, size: 11, width: colW - 20, color: owned ? UIStyle.good : UIStyle.dim, align: .center)
+                d.position = CGPoint(x: x, y: y - 20)
+                p.content.addChild(d)
+                if s.tier < 3 {
+                    let line = SKShapeNode(rectOf: CGSize(width: 2, height: 10))
+                    line.fillColor = UIStyle.border.withAlphaComponent(0.4)
+                    line.strokeColor = .clear
+                    line.position = CGPoint(x: x, y: y - 56)
+                    p.content.addChild(line)
+                }
+            }
+        }
+        let info = makeLabel(L.t("Punti disponibili: \(skillPoints) · ottieni 1 punto per ogni rilievo completato (\(skillPointsTotal) finora)",
+                                 "Points available: \(skillPoints) · earn 1 point for every survey completed (\(skillPointsTotal) so far)"),
+                             size: 12, color: UIStyle.text)
+        info.position = CGPoint(x: 0, y: p.bottom + 2)
+        p.content.addChild(info)
+        present(p)
+    }
+
     // MARK: - Bestiario
 
     func openBestiary() {
@@ -517,35 +640,35 @@ extension GameScene {
                                   icon: Art.icons["lantern"], price: 40, available: !save.has("item_lantern"),
                                   note: save.has("item_lantern") ? L.t("Posseduta", "Owned") : nil) { [weak self] in self?.save.set("item_lantern") })
             for k in PotionKind.allCases {
-                items.append(ShopItem(name: k.name, desc: k.desc, icon: Art.icons["potion_" + k.rawValue], price: k.price, available: true,
+                items.append(ShopItem(name: k.name, desc: k.desc, icon: Art.icons["potion_" + k.rawValue], price: k.price, available: save.potionCount(k) < save.potionCap,
                                       note: L.t("Hai \(save.potionCount(k))", "You have \(save.potionCount(k))")) { [weak self] in self?.save.addPotion(k, 1) })
             }
             items.append(ShopItem(name: L.t("Frecce ×10", "Arrows ×10"), desc: L.t("Per l'arco", "For the bow"), icon: Art.arrowPickup, price: 10,
-                                  available: save.has("item_bow"), note: save.has("item_bow") ? nil : L.t("Serve un arco", "Needs a bow")) { [weak self] in self?.save.arrows += 10 })
+                                  available: save.has("item_bow") && save.arrows < save.arrowCap, note: save.has("item_bow") ? (save.arrows >= save.arrowCap ? L.t("Faretra piena", "Quiver full") : nil) : L.t("Serve un arco", "Needs a bow")) { [weak self] in self?.save.addArrows(10) })
         case .greta:
             title = L.t("Cucina di Greta", "Greta's Kitchen")
-            items.append(ShopItem(name: PotionKind.soup.name, desc: PotionKind.soup.desc, icon: Art.icons["potion_soup"], price: PotionKind.soup.price, available: true,
+            items.append(ShopItem(name: PotionKind.soup.name, desc: PotionKind.soup.desc, icon: Art.icons["potion_soup"], price: PotionKind.soup.price, available: save.potionCount(.soup) < save.potionCap,
                                   note: L.t("Hai \(save.potionCount(.soup))", "You have \(save.potionCount(.soup))")) { [weak self] in self?.save.addPotion(.soup, 1) })
             items.append(ShopItem(name: itemName("item_cloak"), desc: L.t("Il freddo ti colpisce la metà", "The cold hits you half as hard"), icon: Art.icons["cloak"], price: 60,
                                   available: !save.has("item_cloak"), note: save.has("item_cloak") ? L.t("Posseduto", "Owned") : nil) { [weak self] in self?.save.set("item_cloak") })
             for k in [PotionKind.heal, .ward] {
-                items.append(ShopItem(name: k.name, desc: k.desc, icon: Art.icons["potion_" + k.rawValue], price: k.price + 5, available: true,
+                items.append(ShopItem(name: k.name, desc: k.desc, icon: Art.icons["potion_" + k.rawValue], price: k.price + 5, available: save.potionCount(k) < save.potionCap,
                                       note: L.t("Hai \(save.potionCount(k))", "You have \(save.potionCount(k))")) { [weak self] in self?.save.addPotion(k, 1) })
             }
             items.append(ShopItem(name: L.t("Frecce ×10", "Arrows ×10"), desc: L.t("Per l'arco", "For the bow"), icon: Art.arrowPickup, price: 12,
-                                  available: save.has("item_bow"), note: save.has("item_bow") ? nil : L.t("Serve un arco", "Needs a bow")) { [weak self] in self?.save.arrows += 10 })
+                                  available: save.has("item_bow") && save.arrows < save.arrowCap, note: save.has("item_bow") ? (save.arrows >= save.arrowCap ? L.t("Faretra piena", "Quiver full") : nil) : L.t("Serve un arco", "Needs a bow")) { [weak self] in self?.save.addArrows(10) })
         case .marisa:
             title = L.t("Banco del Porto", "Harbour Stall")
             items.append(ShopItem(name: itemName("item_bow"), desc: L.t("Arco da pescatore: serve contro il Leviatano", "Fisher's bow: useful against the Leviathan"),
                                   icon: Art.icons["bow"], price: 35, available: !save.has("item_bow"),
                                   note: save.has("item_bow") ? L.t("Posseduto", "Owned") : nil) { [weak self] in
                 self?.save.set("item_bow")
-                self?.save.arrows += 10
+                self?.save.addArrows(10)
             })
             items.append(ShopItem(name: L.t("Frecce ×15", "Arrows ×15"), desc: L.t("Per l'arco", "For the bow"), icon: Art.arrowPickup, price: 12,
-                                  available: save.has("item_bow"), note: save.has("item_bow") ? nil : L.t("Serve un arco", "Needs a bow")) { [weak self] in self?.save.arrows += 15 })
+                                  available: save.has("item_bow") && save.arrows < save.arrowCap, note: save.has("item_bow") ? (save.arrows >= save.arrowCap ? L.t("Faretra piena", "Quiver full") : nil) : L.t("Serve un arco", "Needs a bow")) { [weak self] in self?.save.addArrows(15) })
             for k in [PotionKind.heal, .ward, .speed] {
-                items.append(ShopItem(name: k.name, desc: k.desc, icon: Art.icons["potion_" + k.rawValue], price: k.price + 5, available: true,
+                items.append(ShopItem(name: k.name, desc: k.desc, icon: Art.icons["potion_" + k.rawValue], price: k.price + 5, available: save.potionCount(k) < save.potionCap,
                                       note: L.t("Hai \(save.potionCount(k))", "You have \(save.potionCount(k))")) { [weak self] in self?.save.addPotion(k, 1) })
             }
         case .bruno:

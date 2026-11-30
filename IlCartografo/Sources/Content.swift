@@ -468,6 +468,8 @@ struct SaveData: Codable {
     var region: String? = nil
     var weapon: String? = nil
     var kills: [String: Int]? = nil
+    var ingredients: [String: Int]? = nil
+    var herbs: [String]? = nil
     var exploredOther: [String: [UInt8]]? = nil
 
     func has(_ f: String) -> Bool { flags.contains(f) }
@@ -476,7 +478,21 @@ struct SaveData: Codable {
     var diff: Difficulty { Difficulty(rawValue: difficulty) ?? .normal }
 
     func potionCount(_ k: PotionKind) -> Int { potions[k.rawValue] ?? 0 }
-    mutating func addPotion(_ k: PotionKind, _ n: Int) { potions[k.rawValue] = potionCount(k) + n }
+    var potionCap: Int { has("item_bag") ? 9 : 5 }
+    var arrowCap: Int { has("item_quiver") ? 60 : 30 }
+
+    mutating func addPotion(_ k: PotionKind, _ n: Int) {
+        let cur = potionCount(k)
+        potions[k.rawValue] = n > 0 ? max(cur, min(potionCap, cur + n)) : max(0, cur + n)
+    }
+    mutating func addArrows(_ n: Int) { arrows = max(arrows, min(arrowCap, arrows + n)) }
+
+    func ingredient(_ i: Ingredient) -> Int { ingredients?[i.rawValue] ?? 0 }
+    mutating func addIngredient(_ i: Ingredient, _ n: Int) {
+        var d = ingredients ?? [:]
+        d[i.rawValue] = max(0, (d[i.rawValue] ?? 0) + n)
+        ingredients = d
+    }
 
     static let key = "ilcartografo.save.v1"
 
