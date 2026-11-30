@@ -49,6 +49,9 @@ final class HUD: SKNode {
     private let bossNode = SKNode()
     private let bossBar = SKSpriteNode(color: SKColor(red: 0.56, green: 0.89, blue: 0.91, alpha: 1), size: CGSize(width: 300, height: 8))
     private let bossName = makeLabel("", size: 14, color: UIStyle.rune, font: UIStyle.titleFont)
+    private let compass = SKNode()
+    private let compassArrow = SKShapeNode()
+    private let compassLabel = makeLabel("", size: 11, color: UIStyle.accent, font: UIStyle.fontBold)
     private let potionIcon = SKSpriteNode()
     private let potionCount = makeLabel("", size: 12, font: UIStyle.fontBold)
 
@@ -106,6 +109,26 @@ final class HUD: SKNode {
         bossNode.addChild(bossName)
         bossNode.isHidden = true
         controls.addChild(bossNode)
+
+        let ring = SKShapeNode(circleOfRadius: 16)
+        ring.fillColor = SKColor(red: 0.07, green: 0.06, blue: 0.1, alpha: 0.55)
+        ring.strokeColor = UIStyle.border.withAlphaComponent(0.7)
+        ring.lineWidth = 1.5
+        compass.addChild(ring)
+        let ap = CGMutablePath()
+        ap.move(to: CGPoint(x: 12, y: 0))
+        ap.addLine(to: CGPoint(x: -6, y: 7))
+        ap.addLine(to: CGPoint(x: -2, y: 0))
+        ap.addLine(to: CGPoint(x: -6, y: -7))
+        ap.closeSubpath()
+        compassArrow.path = ap
+        compassArrow.fillColor = UIStyle.accent
+        compassArrow.strokeColor = .clear
+        compass.addChild(compassArrow)
+        compassLabel.position = CGPoint(x: 0, y: -26)
+        compass.addChild(compassLabel)
+        compass.isHidden = true
+        controls.addChild(compass)
 
         makeButton(.attack, r: 38, text: L.t("Attacca", "Attack"))
         makeButton(.dodge, r: 28, text: L.t("Schiva", "Dodge"))
@@ -169,6 +192,7 @@ final class HUD: SKNode {
         arrowLabel.position = CGPoint(x: l + 88, y: h - 62)
         staminaBG.position = CGPoint(x: l + 4, y: h - 42)
         buffLabel.position = CGPoint(x: l + 4, y: h - 82)
+        compass.position = CGPoint(x: l + 22, y: h - 112)
         messageBG.position = CGPoint(x: 0, y: h - 34)
         toastLabel.position = CGPoint(x: 0, y: h * 0.45)
         toastSub.position = CGPoint(x: 0, y: h * 0.45 - 24)
@@ -249,6 +273,13 @@ final class HUD: SKNode {
             n.alpha = 0
             n.run(.sequence([.fadeIn(withDuration: 0.5), .wait(forDuration: 2.2), .fadeOut(withDuration: 0.8)]))
         }
+    }
+
+    func setCompass(angle: CGFloat?, distance: Int) {
+        guard let a = angle else { compass.isHidden = true; return }
+        compass.isHidden = false
+        compassArrow.zRotation = a
+        compassLabel.text = "\(distance) m"
     }
 
     func setBoss(name: String?, fraction: CGFloat) {

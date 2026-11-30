@@ -84,6 +84,7 @@ final class ButtonNode: SKNode {
 class Modal: SKNode {
     var buttons: [ButtonNode] = []
     var onBackgroundTap: (() -> Void)?
+    var onTouch: ((UITouch) -> Void)?
     var onClose: (() -> Void)?
 
     override init() { super.init() }
@@ -104,6 +105,7 @@ class Modal: SKNode {
                 return
             }
         }
+        if let f = onTouch { f(touch); return }
         onBackgroundTap?()
     }
 

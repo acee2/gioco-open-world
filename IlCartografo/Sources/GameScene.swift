@@ -44,6 +44,16 @@ final class GameScene: SKScene, ModalHost {
     var observer: NSObjectProtocol?
     var modalTouches = Set<UITouch>()
 
+    // atmosfera
+    var fireflies: [(node: SKSpriteNode, anchor: CGPoint, phase: Double)] = []
+    var leafEmitter: SKEmitterNode?
+    var moteEmitter: SKEmitterNode?
+    var windowLights: [CGPoint] = []
+    var windowGlows: [SKSpriteNode] = []
+    var atmoTime = 0.0
+    var darkFrame = 0
+    var dustT = 0.0
+
     init(size: CGSize, save: SaveData, isNew: Bool) {
         self.save = save
         self.isNew = isNew
@@ -82,6 +92,7 @@ final class GameScene: SKScene, ModalHost {
         respawnEnemies(nearPlayerToo: true)
         setupBoss()
         setupFog()
+        setupAtmosphere()
         walkableTotal = max(1, map.tiles.filter { !$0.solid && $0 != .water }.count)
 
         hud.layout(screen: size, insets: view.safeAreaInsets)
@@ -114,12 +125,14 @@ final class GameScene: SKScene, ModalHost {
     private func buildChunks() {
         for cy in 0..<(MH / CHUNK) {
             for cx in 0..<(MW / CHUNK) {
-                let s = SKSpriteNode(texture: Art.renderChunk(cx, cy, map: map))
+                let s = SKSpriteNode(texture: nil)
                 s.anchorPoint = .zero
+                s.size = CGSize(width: CHUNK * TS, height: CHUNK * TS)
                 s.position = CGPoint(x: cx * CHUNK * TS, y: cy * CHUNK * TS)
                 s.zPosition = 0
                 worldNode.addChild(s)
                 chunkSprites[cy * 100 + cx] = s
+                paintChunk(cx, cy)
             }
         }
     }
@@ -133,8 +146,19 @@ final class GameScene: SKScene, ModalHost {
                 keys.insert((y / CHUNK) * 100 + t.x / CHUNK)
             }
         }
-        for k in keys {
-            chunkSprites[k]?.texture = Art.renderChunk(k % 100, k / 100, map: map)
+        for k in keys { paintChunk(k % 100, k / 100) }
+    }
+
+    /// Disegna un chunk; se contiene acqua lo anima con 3 fotogrammi.
+    func paintChunk(_ cx: Int, _ cy: Int) {
+        guard let s = chunkSprites[cy * 100 + cx] else { return }
+        s.removeAction(forKey: "water")
+        if Art.chunkHasWater(cx, cy, map: map) {
+            let frames = (0..<4).map { Art.renderChunk(cx, cy, map: map, frame: $0) }
+            s.texture = frames[0]
+            s.run(.repeatForever(.animate(with: frames, timePerFrame: 0.4)), withKey: "water")
+        } else {
+            s.texture = Art.renderChunk(cx, cy, map: map)
         }
     }
 
@@ -593,6 +617,8 @@ final class GameScene: SKScene, ModalHost {
         let mv = hud.moveVector
         dodgeDir = mv.length > 0.1 ? mv.normalized : player.facing.vec
         Sound.shared.play("dodge", volume: 0.5)
+        Haptics.light()
+        dust(at: player.pos, count: 7)
         let ghost = SKSpriteNode(texture: player.sprite.texture)
         ghost.anchorPoint = player.sprite.anchorPoint
         ghost.xScale = player.sprite.xScale
@@ -631,6 +657,7 @@ final class GameScene: SKScene, ModalHost {
         }
         save.addPotion(k, -1)
         Sound.shared.play("drink")
+        Haptics.light()
         hud.showMessage(k.name + " — " + k.desc)
         let g = SKSpriteNode(texture: Art.glowTex)
         g.color = k.color.sk
@@ -654,6 +681,7 @@ final class GameScene: SKScene, ModalHost {
             let toSrc = (src - player.pos).normalized
             if toSrc.dot(player.facing.vec) > 0.35 {
                 Sound.shared.play("block", volume: 0.6)
+                Haptics.medium()
                 playerKB = (player.pos - src).normalized * 70
                 invuln = 0.25
                 spark(at: player.pos + player.facing.vec * 8 + CGPoint(x: 0, y: 5), color: .white)
@@ -665,6 +693,7 @@ final class GameScene: SKScene, ModalHost {
         playerKB = (player.pos - src).normalized * 170
         shake = 0.2
         Sound.shared.play("hurt", volume: 0.6)
+        Haptics.heavy()
         popup("-\(amount)", at: player.pos + CGPoint(x: 0, y: 18), color: UIStyle.bad)
         if save.hp <= 0 { playerDied() }
     }
@@ -675,6 +704,7 @@ final class GameScene: SKScene, ModalHost {
         e.kb = (e.pos - src).normalized * 190
         if e.state >= 2 { e.state = 1; e.cooldown = 1 }
         Sound.shared.play("hit", volume: 0.5)
+        Haptics.light()
         popup("\(dmg)", at: e.pos + CGPoint(x: 0, y: 18), color: UIStyle.text)
         if e.hp <= 0 { killEnemy(e) }
     }
@@ -702,6 +732,7 @@ final class GameScene: SKScene, ModalHost {
         dying = true
         path.removeAll()
         Sound.shared.play("death")
+        Haptics.warning()
         let lost = save.coins / 2
         save.coins -= lost
         player.sprite.run(.group([.rotate(byAngle: .pi / 2, duration: 0.5), .fadeAlpha(to: 0.3, duration: 0.8)]))
@@ -899,7 +930,7 @@ final class GameScene: SKScene, ModalHost {
             if pk.life < 4 { pk.node.alpha = Int(pk.life * 6) % 2 == 0 ? 0.3 : 1 }
             if d.length < 10 {
                 switch pk.kind {
-                case .coin(let n): save.coins += n; Sound.shared.play("coin", volume: 0.4)
+                case .coin(let n): save.coins += n; Sound.shared.play("coin", volume: 0.4); Haptics.light()
                 case .heart: save.hp = min(save.maxHP, save.hp + 2); Sound.shared.play("pickup", volume: 0.5)
                 case .arrows(let n): save.arrows += n; Sound.shared.play("pickup", volume: 0.5)
                 }
@@ -937,6 +968,7 @@ final class GameScene: SKScene, ModalHost {
                 b.telegraph = nil
                 Sound.shared.play("slam")
                 shake = 0.35
+                Haptics.heavy()
                 let wave = SKShapeNode(circleOfRadius: 30)
                 wave.strokeColor = UIStyle.rune
                 wave.lineWidth = 3
@@ -972,6 +1004,7 @@ final class GameScene: SKScene, ModalHost {
         setGate(open: false)
         Sound.shared.play("roar")
         Sound.shared.playMusic("boss")
+        Haptics.heavy()
         shake = 0.5
         hud.showToast(L.t("Il Guardiano della Nebbia", "The Mist Warden"), sub: L.t("Custode del Passo", "Keeper of the Pass"))
     }
@@ -1043,6 +1076,7 @@ final class GameScene: SKScene, ModalHost {
         b.flash = 0.15
         b.kb = (b.pos - src).normalized * 60
         Sound.shared.play("hit", volume: 0.6)
+        Haptics.medium()
         popup("\(dmg)", at: b.pos + CGPoint(x: 0, y: 40), color: UIStyle.rune)
         if b.hp <= 0 { bossDefeated(b) }
     }
@@ -1056,6 +1090,7 @@ final class GameScene: SKScene, ModalHost {
         for p in projectiles where !p.fromPlayer { p.life = 0; p.node.removeFromParent() }
         Sound.shared.play("roar")
         shake = 0.8
+        Haptics.success()
         b.node.run(.sequence([.group([.fadeOut(withDuration: 1.6), .scale(to: 1.4, duration: 1.6)]), .removeFromParent()]))
         save.set("boss_defeated")
         save.set("item_page2")
@@ -1085,6 +1120,13 @@ final class GameScene: SKScene, ModalHost {
     private func updateInteraction() {
         var best: WorldObject?
         var bd = CGFloat.greatestFiniteMagnitude
+        for o in objects {
+            if case .campfire(let c) = o.kind, !save.has("visited_" + c.id), o.pos.distance(to: player.pos) < 70 {
+                save.set("visited_" + c.id)
+                hud.showMessage(L.t("Nuovo falò scoperto: \(c.it). Ora puoi viaggiarci dalla mappa.",
+                                    "New campfire found: \(c.en). You can now travel here from the map."))
+            }
+        }
         for o in objects where isInteractable(o) {
             let d = o.pos.distance(to: player.pos)
             if d < o.range && d < bd { bd = d; best = o }
@@ -1110,42 +1152,6 @@ final class GameScene: SKScene, ModalHost {
         }
     }
 
-    private func updateAtmosphere(_ dt: Double) {
-        let inCave = Content.isCave(lastTile.x, lastTile.y)
-        let night = CGFloat(nightFactor)
-        let target: CGFloat = inCave ? 0.93 : night * 0.74
-        darkAlpha += (target - darkAlpha) * CGFloat(min(1, dt * 2))
-        hud.darkness.alpha = darkAlpha
-        hud.darkness.isHidden = darkAlpha < 0.01
-        let light: CGFloat = inCave ? 60 : (save.has("item_lantern") ? 84 : 52)
-        let half = light / camScale / 0.16
-        hud.darkness.size = CGSize(width: half * 2, height: half * 2)
-        hud.darkness.position = (player.pos + CGPoint(x: 0, y: 6) - cam.position) * (1 / camScale)
-
-        for o in objects { o.glow?.alpha = 0.25 + darkAlpha * 0.6 }
-
-        let region = currentRegion
-        var fogA: CGFloat = 0.08
-        if region == L.t("Paludi Grigie", "Grey Marshes") { fogA = 0.2 }
-        if region == L.t("Passo della Nebbia", "Mist Pass") { fogA = 0.26 }
-        if region == L.t("Altopiano di Sel", "Sel Highlands") || region == L.t("Rovine di Sel", "Ruins of Sel") { fogA = 0.14 }
-        if region == L.t("Bosco Sussurrante", "Whispering Wood") { fogA = 0.11 }
-        if inCave { fogA = 0 }
-        fogA *= 1 + night * 0.5
-        let vw = size.width * camScale, vh = size.height * camScale
-        for i in 0..<fog.count {
-            let f = fog[i]
-            f.node.position = f.node.position + f.vel * CGFloat(dt)
-            let rel = f.node.position - cam.position
-            let lx = vw / 2 + f.node.size.width / 2, ly = vh / 2 + f.node.size.height / 2
-            if rel.x > lx { f.node.position.x -= lx * 2 }
-            if rel.x < -lx { f.node.position.x += lx * 2 }
-            if rel.y > ly { f.node.position.y -= ly * 2 }
-            if rel.y < -ly { f.node.position.y += ly * 2 }
-            f.node.alpha += (fogA - f.node.alpha) * CGFloat(min(1, dt))
-        }
-    }
-
     private func updateHUD() {
         var pk = PotionKind(rawValue: save.selectedPotion)
         if let k = pk, save.potionCount(k) <= 0, let other = PotionKind.allCases.first(where: { save.potionCount($0) > 0 }) {
@@ -1157,6 +1163,12 @@ final class GameScene: SKScene, ModalHost {
         if strengthT > 0 { buffs.append(L.t("Forza", "Strength") + " \(Int(strengthT))s") }
         if speedT > 0 { buffs.append(L.t("Rapidità", "Swiftness") + " \(Int(speedT))s") }
         if wardT > 0 { buffs.append(L.t("Egida", "Aegis") + " \(Int(wardT))s") }
+        if let goal = objectiveTarget() {
+            let d = WorldMap.center(goal.x, goal.y) - player.pos
+            hud.setCompass(angle: d.length > 80 ? atan2(d.y, d.x) : nil, distance: Int(d.length / CGFloat(TS)))
+        } else {
+            hud.setCompass(angle: nil, distance: 0)
+        }
         hud.update(hp: max(0, save.hp), maxHP: save.maxHP, coins: save.coins, arrows: save.arrows,
                    hasBow: save.has("item_bow"), hasShield: save.has("item_shield"), stamina: stamina,
                    potion: any ? pk : nil, potionN: pk.map { save.potionCount($0) } ?? 0,

@@ -49,6 +49,28 @@ extension GameScene {
         return L.t("Regione I completata. Oltre la nebbia ti aspetta la Regione II (in arrivo).", "Region I complete. Region II awaits beyond the mist (coming soon).")
     }
 
+    /// Dove si trova il prossimo obiettivo principale (per la bussola).
+    func objectiveTarget() -> XY? {
+        let pt = lastTile
+        let aboveCliff = pt.x >= 46 && pt.y >= WorldMap.cliffY(pt.x) && !Content.isCave(pt.x, pt.y)
+        let inCave = Content.isCave(pt.x, pt.y)
+        if !save.has("talk_mirta") { return XY(x: 22, y: 19) }
+        if !save.has("survey_hill") { return XY(x: 44, y: 22) }
+        if !save.has("met_hermit") { return XY(x: 12, y: 61) }
+        if !save.has("item_rope") { return save.has("survey_forest") ? XY(x: 12, y: 61) : XY(x: 36, y: 70) }
+        if !save.has("item_seal") {
+            if !save.has("item_lantern") { return XY(x: 37, y: 19) }
+            return inCave ? XY(x: 38, y: 104) : XY(x: 20, y: 82)
+        }
+        if aboveCliff {
+            if !save.has("boss_defeated") { return save.has("gate_open") ? Content.bossCenter : XY(x: Content.gate.x, y: Content.gate.y - 1) }
+            return Content.exitTile
+        }
+        if inCave { return XY(x: 20, y: 84) }
+        if !save.has("boss_defeated") { return XY(x: Content.ropeX, y: WorldMap.cliffY(Content.ropeX) - 1) }
+        return nil
+    }
+
     func sideQuests() -> [(String, String, Bool)] {
         var q: [(String, String, Bool)] = []
         if save.has("q_tobia") {
@@ -96,6 +118,7 @@ extension GameScene {
         respawnEnemies()
         storeSave()
         Sound.shared.play("rest")
+        Haptics.success()
         hud.showMessage(L.t("Hai riposato a \(c.it). Checkpoint salvato.", "You rested at \(c.en). Checkpoint saved."))
         spark(at: player.pos + CGPoint(x: 0, y: 8), color: SKColor(red: 1, green: 0.7, blue: 0.3, alpha: 1))
     }
@@ -110,6 +133,7 @@ extension GameScene {
         obj.node.texture = Art.cairnDone
         save.coins += 12
         Sound.shared.play("survey")
+        Haptics.success()
         let ring = SKShapeNode(circleOfRadius: 20)
         ring.strokeColor = UIStyle.accent
         ring.lineWidth = 2
@@ -148,6 +172,7 @@ extension GameScene {
         save.set("chest_" + c.id)
         obj.node.texture = Art.chestOpen
         Sound.shared.play("chest")
+        Haptics.success()
         var lines: [String] = []
         for l in c.loot {
             switch l {

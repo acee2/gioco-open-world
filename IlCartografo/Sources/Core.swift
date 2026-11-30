@@ -16,6 +16,7 @@ enum L {
 enum Settings {
     static var tapToMove = true
     static var sound = true
+    static var haptics = true
 
     static func load() {
         let d = UserDefaults.standard
@@ -26,6 +27,7 @@ enum Settings {
         }
         tapToMove = d.object(forKey: "tapToMove") as? Bool ?? true
         sound = d.object(forKey: "sound") as? Bool ?? true
+        haptics = d.object(forKey: "haptics") as? Bool ?? true
     }
 
     static func save() {
@@ -33,7 +35,30 @@ enum Settings {
         d.set(L.lang.rawValue, forKey: "lang")
         d.set(tapToMove, forKey: "tapToMove")
         d.set(sound, forKey: "sound")
+        d.set(haptics, forKey: "haptics")
     }
+}
+
+// MARK: - Vibrazione
+
+enum Haptics {
+    private static let lightGen = UIImpactFeedbackGenerator(style: .light)
+    private static let mediumGen = UIImpactFeedbackGenerator(style: .medium)
+    private static let heavyGen = UIImpactFeedbackGenerator(style: .heavy)
+    private static let notifyGen = UINotificationFeedbackGenerator()
+    private static var lastLight: TimeInterval = 0
+
+    static func light() {
+        guard Settings.haptics else { return }
+        let now = Date().timeIntervalSince1970
+        guard now - lastLight > 0.06 else { return }
+        lastLight = now
+        lightGen.impactOccurred(intensity: 0.7)
+    }
+    static func medium() { if Settings.haptics { mediumGen.impactOccurred() } }
+    static func heavy() { if Settings.haptics { heavyGen.impactOccurred() } }
+    static func success() { if Settings.haptics { notifyGen.notificationOccurred(.success) } }
+    static func warning() { if Settings.haptics { notifyGen.notificationOccurred(.warning) } }
 }
 
 // MARK: - Difficoltà

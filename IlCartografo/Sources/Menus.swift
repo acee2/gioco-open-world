@@ -86,7 +86,30 @@ extension GameScene {
             d.position = at(x, y)
             p.content.addChild(d)
         }
-        for c in Content.camps where explored(c.x, c.y) { dot(c.x, c.y, UIStyle.accent, 3.5) }
+        for c in Content.camps where explored(c.x, c.y) {
+            let visited = save.has("visited_" + c.id)
+            dot(c.x, c.y, UIStyle.accent, visited ? 4.5 : 3)
+            if visited {
+                let r = SKShapeNode(circleOfRadius: 7)
+                r.strokeColor = UIStyle.accent.withAlphaComponent(0.6)
+                r.lineWidth = 1
+                r.position = at(c.x, c.y)
+                p.content.addChild(r)
+            }
+        }
+        for idx in save.pins ?? [] {
+            let flag = CGMutablePath()
+            flag.move(to: CGPoint(x: 0, y: 0))
+            flag.addLine(to: CGPoint(x: 0, y: 12))
+            flag.addLine(to: CGPoint(x: 8, y: 9))
+            flag.addLine(to: CGPoint(x: 0, y: 6))
+            let n = SKShapeNode(path: flag)
+            n.fillColor = SKColor(red: 0.85, green: 0.25, blue: 0.3, alpha: 1)
+            n.strokeColor = .white
+            n.lineWidth = 1
+            n.position = at(idx % MW, idx / MW)
+            p.content.addChild(n)
+        }
         for v in Content.views where explored(v.x, v.y) {
             dot(v.x, v.y, save.has(v.id) ? SKColor(red: 1, green: 0.85, blue: 0.3, alpha: 1) : UIStyle.dim, 3)
         }
@@ -127,10 +150,85 @@ extension GameScene {
             p.content.addChild(l)
             y -= 24
         }
-        let region = makeParagraph(currentRegion, size: 13, width: p.right - lx, color: UIStyle.dim)
-        region.position = CGPoint(x: lx, y: y - 6)
-        p.content.addChild(region)
+        let help = makeParagraph(L.t("Tocca un falò visitato per viaggiare. Tocca la mappa per mettere o togliere un segnaposto.",
+                                     "Tap a visited campfire to travel. Tap the map to add or remove a pin."),
+                                 size: 11, width: p.right - lx, color: UIStyle.dim)
+        help.position = CGPoint(x: lx, y: y - 4)
+        p.content.addChild(help)
+
+        let halfW = mapSprite.size.width / 2, halfH = mapSprite.size.height / 2
+        p.onTouch = { [weak self, weak p] touch in
+            guard let self = self, let p = p else { return }
+            let pt = touch.location(in: p.content)
+            guard abs(pt.x - mapCenter.x) <= halfW, abs(pt.y - mapCenter.y) <= halfH else { return }
+            for c in Content.camps where self.save.has("visited_" + c.id) {
+                if at(c.x, c.y).distance(to: pt) < 14 {
+                    self.confirmTravel(c)
+                    return
+                }
+            }
+            let tx = Int(floor((pt.x - mapCenter.x) / scale + CGFloat(MW) / 2))
+            let ty = Int(floor((pt.y - mapCenter.y) / scale + CGFloat(MH) / 2))
+            guard tx >= 0, ty >= 0, tx < MW, ty < MH else { return }
+            self.togglePin(XY(x: tx, y: ty))
+            Sound.shared.play("click", volume: 0.5)
+            self.dismiss(p)
+            self.openMap()
+        }
         present(p)
+    }
+
+    func togglePin(_ t: XY) {
+        var pins = save.pins ?? []
+        if let i = pins.firstIndex(where: { abs($0 % MW - t.x) <= 3 && abs($0 / MW - t.y) <= 3 }) {
+            pins.remove(at: i)
+        } else {
+            if pins.count >= 8 { pins.removeFirst() }
+            pins.append(t.y * MW + t.x)
+        }
+        save.pins = pins
+    }
+
+    func confirmTravel(_ c: CampDef) {
+        if boss?.active ?? false {
+            hud.showMessage(L.t("Non puoi viaggiare durante uno scontro.", "You can't travel during a fight."))
+            return
+        }
+        let p = panel(L.t("Viaggio rapido", "Fast travel"), w: 420, h: 190)
+        let l = makeLabel(L.t("Raggiungere \(c.it)?", "Travel to \(c.en)?"), size: 16)
+        l.position = CGPoint(x: 0, y: 14)
+        p.content.addChild(l)
+        let go = ButtonNode(L.t("Viaggia", "Travel"), size: CGSize(width: 140, height: 38), fontSize: 15, selected: true) { [weak self] in
+            guard let self = self else { return }
+            self.dismissAll()
+            self.travel(to: c)
+        }
+        go.position = CGPoint(x: -80, y: -42)
+        p.addButton(go, to: p.content)
+        let no = ButtonNode(L.t("Annulla", "Cancel"), size: CGSize(width: 140, height: 38), fontSize: 15) { [weak self, weak p] in
+            if let p = p { self?.dismiss(p) }
+        }
+        no.position = CGPoint(x: 80, y: -42)
+        p.addButton(no, to: p.content)
+        present(p)
+    }
+
+    func travel(to c: CampDef) {
+        path.removeAll()
+        pendingObject = nil
+        for pr in projectiles { pr.node.removeFromParent() }
+        projectiles.removeAll()
+        player.pos = nearestWalkable(XY(x: c.x, y: c.y - 1))
+        cam.position = player.pos
+        lastTile = WorldMap.tileOf(player.pos)
+        currentRegion = Content.regionName(lastTile.x, lastTile.y)
+        _ = reveal(lastTile, r: 5)
+        respawnEnemies()
+        Sound.shared.play("rest")
+        Sound.shared.playMusic(Content.isCave(lastTile.x, lastTile.y) ? "cave" : "ambient")
+        Haptics.success()
+        hud.showToast(L.t(c.it, c.en), sub: L.t("Viaggio rapido", "Fast travel"))
+        storeSave()
     }
 
     // MARK: - Inventario
@@ -247,7 +345,7 @@ extension GameScene {
     // MARK: - Impostazioni
 
     func openSettings() {
-        let p = panel(L.t("Impostazioni", "Settings"), w: 560, h: 350)
+        let p = panel(L.t("Impostazioni", "Settings"), w: 560, h: 390)
         var y = p.top - 6
         let rebuild: () -> Void = { [weak self, weak p] in
             guard let self = self, let p = p else { return }
@@ -268,7 +366,7 @@ extension GameScene {
             b.position = CGPoint(x: p.left + 200 + CGFloat(i) * 108, y: y)
             p.addButton(b, to: p.content)
         }
-        y -= 50
+        y -= 44
         rowLabel(L.t("Lingua", "Language"))
         for (i, lang) in [Lang.it, Lang.en].enumerated() {
             let b = ButtonNode(lang == .it ? "Italiano" : "English", size: CGSize(width: 100, height: 34), fontSize: 13, selected: L.lang == lang) { [weak self] in
@@ -281,7 +379,7 @@ extension GameScene {
             b.position = CGPoint(x: p.left + 200 + CGFloat(i) * 108, y: y)
             p.addButton(b, to: p.content)
         }
-        y -= 50
+        y -= 44
         rowLabel(L.t("Tocca per muoverti", "Tap to move"))
         for (i, v) in [true, false].enumerated() {
             let b = ButtonNode(v ? L.t("Sì", "On") : L.t("No", "Off"), size: CGSize(width: 100, height: 34), fontSize: 13, selected: Settings.tapToMove == v) {
@@ -292,7 +390,7 @@ extension GameScene {
             b.position = CGPoint(x: p.left + 200 + CGFloat(i) * 108, y: y)
             p.addButton(b, to: p.content)
         }
-        y -= 50
+        y -= 44
         rowLabel(L.t("Suoni e musica", "Sound and music"))
         for (i, v) in [true, false].enumerated() {
             let b = ButtonNode(v ? L.t("Sì", "On") : L.t("No", "Off"), size: CGSize(width: 100, height: 34), fontSize: 13, selected: Settings.sound == v) {
@@ -304,7 +402,19 @@ extension GameScene {
             b.position = CGPoint(x: p.left + 200 + CGFloat(i) * 108, y: y)
             p.addButton(b, to: p.content)
         }
-        y -= 56
+        y -= 44
+        rowLabel(L.t("Vibrazione", "Haptics"))
+        for (i, v) in [true, false].enumerated() {
+            let b = ButtonNode(v ? L.t("Sì", "On") : L.t("No", "Off"), size: CGSize(width: 100, height: 34), fontSize: 13, selected: Settings.haptics == v) {
+                Settings.haptics = v
+                Settings.save()
+                if v { Haptics.medium() }
+                rebuild()
+            }
+            b.position = CGPoint(x: p.left + 200 + CGFloat(i) * 108, y: y)
+            p.addButton(b, to: p.content)
+        }
+        y -= 52
         let quit = ButtonNode(L.t("Salva e torna al titolo", "Save and return to title"), size: CGSize(width: 260, height: 38), fontSize: 14) { [weak self] in
             guard let self = self, let view = self.view else { return }
             self.storeSave()

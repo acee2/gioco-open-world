@@ -50,6 +50,7 @@ enum Art {
     static var arrow: SKTexture!, orb: SKTexture!, slash: SKTexture!
     static var heartFull: SKTexture!, heartHalf: SKTexture!, heartEmpty: SKTexture!
     static var glowTex: SKTexture!, fogTex: SKTexture!, darkness: SKTexture!, shadow: SKTexture!
+    static var leaf: SKTexture!, mote: SKTexture!
     static var icons: [String: SKTexture] = [:]
 
     static func build() {
@@ -322,8 +323,38 @@ enum Art {
         }
     }
 
+    static func isAnimated(_ t: Tile) -> Bool { t == .water || t == .shallow }
+
+    /// Sposta orizzontalmente il contenuto di un tile (con avvolgimento): onde che scorrono.
+    private static func shifted(_ c: PixelCanvas, dx: Int, sparkle: Int) -> PixelCanvas {
+        let o = PixelCanvas(c.w, c.h)
+        for y in 0..<c.h {
+            for x in 0..<c.w {
+                let nx = ((x + dx) % c.w + c.w) % c.w
+                let si = (y * c.w + x) * 4, di = (y * c.w + nx) * 4
+                o.px[di] = c.px[si]; o.px[di + 1] = c.px[si + 1]; o.px[di + 2] = c.px[si + 2]; o.px[di + 3] = c.px[si + 3]
+            }
+        }
+        var r = RNG(UInt64(sparkle * 13 + 5))
+        for _ in 0..<2 {
+            let x = r.int(15), y = r.int(15)
+            o.set(x, y, RGBA(0xbfe0f0).withAlpha(200))
+            o.set(x + 1, y, P.waterL.withAlpha(160))
+        }
+        return o
+    }
+
     /// Tile con variante e contesto (bordi del bosco, cima delle scogliere…).
-    static func tileCanvas(_ t: Tile, x: Int, y: Int, map: WorldMap) -> PixelCanvas {
+    static func tileCanvas(_ t: Tile, x: Int, y: Int, map: WorldMap, frame: Int = 0) -> PixelCanvas {
+        if frame > 0 && isAnimated(t) {
+            let v = Int(hash2(x, y, 77) % 3)
+            let key = "\(t.rawValue)-\(v)-anim\(frame)"
+            if let c = tileCache[key] { return c }
+            let base = tileCanvas(t, x: x, y: y, map: map, frame: 0)
+            let c = shifted(base, dx: frame * 4, sparkle: v * 7 + frame)
+            tileCache[key] = c
+            return c
+        }
         var ctx = 0
         switch t {
         case .tree:
@@ -349,14 +380,21 @@ enum Art {
         return c
     }
 
-    static func renderChunk(_ cx: Int, _ cy: Int, map: WorldMap) -> SKTexture {
+    static func chunkHasWater(_ cx: Int, _ cy: Int, map: WorldMap) -> Bool {
+        for ty in 0..<CHUNK {
+            for tx in 0..<CHUNK where isAnimated(map.get(cx * CHUNK + tx, cy * CHUNK + ty)) { return true }
+        }
+        return false
+    }
+
+    static func renderChunk(_ cx: Int, _ cy: Int, map: WorldMap, frame: Int = 0) -> SKTexture {
         let size = CHUNK * TS
         let canvas = PixelCanvas(size, size, fill: P.black)
         for ty in 0..<CHUNK {
             for tx in 0..<CHUNK {
                 let x = cx * CHUNK + tx, y = cy * CHUNK + ty
                 guard x < MW, y < MH else { continue }
-                let tc = tileCanvas(map.get(x, y), x: x, y: y, map: map)
+                let tc = tileCanvas(map.get(x, y), x: x, y: y, map: map, frame: frame)
                 canvas.blitOpaque(tc, tx * TS, (CHUNK - 1 - ty) * TS)
             }
         }
@@ -764,6 +802,11 @@ enum Art {
             dk.set(x, y, RGBA(0x05060f).withAlpha(UInt8(max(1, min(255, a * 255)))))
         } }
         darkness = dk.texture(smooth: true)
+
+        let lf = PixelCanvas(3, 2, fill: RGBA(0xffffff))
+        lf.clearRect(2, 1, 1, 1)
+        leaf = lf.texture()
+        mote = PixelCanvas(2, 2, fill: RGBA(0xffffff)).texture()
 
         let sh = PixelCanvas(12, 4)
         sh.ellipse(6, 2, 6, 2, RGBA(0x000000).withAlpha(90))

@@ -264,6 +264,7 @@ struct SaveData: Codable {
     var explored: [UInt8] = Array(repeating: 0, count: MW * MH)
     var dayTime: Double = 0.3
     var playTime: Double = 0
+    var pins: [Int]? = nil
 
     func has(_ f: String) -> Bool { flags.contains(f) }
     mutating func set(_ f: String) { flags.insert(f) }
