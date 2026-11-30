@@ -224,7 +224,7 @@ final class HUD: SKNode {
         staminaBG.position = CGPoint(x: l + 4, y: h - 42)
         warmBG.position = CGPoint(x: l + 4, y: h - 50)
         airBG.position = CGPoint(x: l + 4, y: h - 58)
-        envLabel.position = CGPoint(x: l + 4, y: h - 146)
+        envLabel.position = CGPoint(x: l + 4, y: h - 160)
         buffLabel.position = CGPoint(x: l + 4, y: h - 82)
         compass.position = CGPoint(x: l + 22, y: h - 112)
         messageBG.position = CGPoint(x: 0, y: h - 34)

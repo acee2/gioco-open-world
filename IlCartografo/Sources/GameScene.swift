@@ -136,7 +136,7 @@ final class GameScene: SKScene, ModalHost {
         setupFog()
         setupAtmosphere()
         setupTides()
-        walkableTotal = max(1, map.tiles.filter { !$0.solid && $0 != .water }.count)
+        walkableTotal = max(1, map.tiles.filter { !$0.solid && $0 != .water && $0 != .sea }.count)
 
         hud.layout(screen: size, insets: view.safeAreaInsets)
         hud.onButton = { [weak self] b in self?.pressed(b) }
@@ -633,7 +633,7 @@ final class GameScene: SKScene, ModalHost {
         var e = 0
         for i in 0..<(MW * MH) where save.explored[i] != 0 {
             let t = map.tiles[i]
-            if !t.solid && t != .water { e += 1 }
+            if !t.solid && t != .water && t != .sea { e += 1 }
         }
         return min(100, Int((Double(e) / Double(walkableTotal) * 100).rounded()))
     }
