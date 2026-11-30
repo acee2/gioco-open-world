@@ -19,6 +19,24 @@ Tutta la grafica, la musica e il mondo sono generati nel codice: nessun file di 
 - **Difficoltà** Facile / Normale / Difficile, modificabile anche durante la partita.
 - **Italiano e inglese**, controlli con **joystick virtuale** e **tocco per muoverti** (attivabili nelle impostazioni).
 
+## Novità della versione 0.5: combattimento
+
+- **Attacco caricato**: tieni premuto Attacca finché l'anello attorno al tasto diventa azzurro, poi lascia per un fendente rotante a doppio danno (costa stamina).
+- **Combo**: con la spada, tre colpi di fila; il terzo fa +1 danno e respinge più lontano.
+- **Nuove armi** (si equipaggiano dall'inventario):
+  - **Lancia del Cacciatore**: colpisce in linea e lontano. La lascia il Lupo Alfa nel Bosco Sussurrante.
+  - **Ascia del Golem**: lenta, +1 danno, spacca le corazze dei golem. La lascia il Golem Antico sull'Altopiano di Cenere.
+  - **Bastone runico**: tira dardi magici usando la stamina; caricato ne spara 8 in cerchio. È nella dolina segreta dell'Altopiano di Sel (serve il rampino).
+- **Stati**:
+  - veleno dalle melme delle paludi;
+  - bruciatura da salamandre, fuoco e lava;
+  - gelo da corvi e golem, che ti rallenta.
+
+  La pozione di cura toglie veleno e bruciatura, la zuppa toglie il gelo, i falò curano tutto.
+- **Nemici élite**: più grandi e dorati, più forti, lasciano più monete.
+- **Mini-boss** con barra della vita e arma in premio.
+- **Bestiario** nel menu di pausa: le specie che hai sconfitto, quante volte e come affrontarle.
+
 ## Novità della versione 0.4: Regione II · Montagne di Cenere
 
 Dopo aver sconfitto il Guardiano della Nebbia, attraversa la nebbia a nord del Passo: arrivi nelle **Montagne di Cenere**. Puoi tornare a Brumafonda dal sentiero a sud.

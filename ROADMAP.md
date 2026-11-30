@@ -84,11 +84,11 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 6. Movimento a **8 direzioni** anche negli sprite.
 
 ### Combattimento
-1. **Attacco caricato** e combo da tre colpi.
-2. Nuove armi: lancia (portata lunga), ascia (lenta e forte), bastone runico (magia).
-3. **Stati**: veleno nelle paludi, gelo in montagna, bruciatura.
-4. **Nemici élite** e mini-boss in ogni regione, con ricompense uniche.
-5. **Bestiario** nel diario: si completa sconfiggendo i nemici.
+1. ✅ **Attacco caricato** e combo da tre colpi (v0.5).
+2. ✅ Nuove armi: lancia, ascia, bastone runico (v0.5).
+3. ✅ **Stati**: veleno, gelo, bruciatura (v0.5).
+4. ✅ **Nemici élite** e mini-boss (Lupo Alfa, Golem Antico) con armi in premio (v0.5).
+5. ✅ **Bestiario** nel menu di pausa (v0.5).
 
 ### La mappa (il cuore del gioco)
 1. ✅ **Segnaposti** personali sulla mappa, fino a 8 (v0.2).
@@ -144,7 +144,7 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 | 3 ✅ | Viaggio rapido, segnaposti, bussola (manca lo zoom della mappa) | Fatto nella v0.2 |
 | 4 ✅ | Regioni in file di dati + editor + test della mappa | Fatto nella v0.3 |
 | 5 ✅ | Regione II · Montagne di Cenere | Fatto nella v0.4 |
-| 6 | Attacco caricato, nuove armi, stati | Combattimento più profondo |
+| 6 ✅ | Attacco caricato, nuove armi, stati, élite, bestiario | Fatto nella v0.5 |
 | 7 | Regione III · Costa dei Naufragi | |
 | 8 | Alchimia, potenziamenti, abilità | Progressione a lungo termine |
 | 9 | Regioni IV e V | |
