@@ -4,7 +4,7 @@ Open world 2D in pixel art per iPhone, scritto in **Swift + SpriteKit**. Sei l'a
 
 Tutta la grafica, la musica e il mondo sono generati nel codice: nessun file di grafica o audio esterno.
 
-## Cosa c'è nella versione 0.1 (Regione I: Brumafonda)
+## Cosa c'è nella Regione I (Regione I: Brumafonda)
 
 - **Mondo aperto** di 128×112 tile: Borgo Lanterna, Bosco Sussurrante, Cripta delle Lucciole, Lago Specchio con isola, Paludi Grigie, scogliere, Altopiano e Rovine di Sel, Passo della Nebbia.
 - **Mappa** che si disegna mentre esplori, più 6 **rilievi** dai punti panoramici, che rivelano grandi zone e fanno guadagnare monete.
@@ -18,6 +18,16 @@ Tutta la grafica, la musica e il mondo sono generati nel codice: nessun file di 
 - **Falò come checkpoint**: salvataggio automatico. Se muori perdi il 50% delle monete e torni all'ultimo falò.
 - **Difficoltà** Facile / Normale / Difficile, modificabile anche durante la partita.
 - **Italiano e inglese**, controlli con **joystick virtuale** e **tocco per muoverti** (attivabili nelle impostazioni).
+
+## Novità della versione 0.2
+
+- **Vibrazione** su colpi, danni, parate, monete, scrigni e boss (si spegne nelle impostazioni).
+- **Acqua animata** su lago, paludi e riva.
+- **Luci vere di notte**: falò, finestre del borgo, lanterna, fuochi fatui, lucciole e pietre antiche illuminano il buio.
+- **Particelle**: lucciole (sempre nella Cripta), foglie nel bosco, polline, nebbia nelle paludi, polvere dei passi.
+- **Viaggio rapido**: i falò scoperti si accendono sulla mappa; toccane uno per viaggiare.
+- **Segnaposti**: tocca la mappa per segnare un punto (fino a 8).
+- **Bussola**: una freccia in alto a sinistra indica l'obiettivo principale e la distanza.
 
 ## Comandi
 

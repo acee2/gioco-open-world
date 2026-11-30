@@ -64,10 +64,10 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 ## Parte 2 · Migliorie per area
 
 ### Grafica
-1. **Acqua animata** (onde e riflessi in movimento) e transizioni morbide tra terreni (riva, bordi del sentiero).
+1. ✅ **Acqua animata** (v0.2). Da fare: transizioni morbide tra terreni (riva, bordi del sentiero).
 2. **Alberi grandi su più tile** con la chioma che copre il giocatore quando ci passa dietro.
-3. **Luci dinamiche** di notte: falò, finestre, lanterne e fuochi fatui che illuminano davvero (shader o SKLightNode).
-4. **Particelle**: lucciole nel bosco, pioggia, neve, foglie, polvere quando si schiva.
+3. ✅ **Luci dinamiche** di notte: falò, finestre, lanterna, fuochi fatui, lucciole, pietre e boss illuminano davvero (v0.2).
+4. ✅ **Particelle**: lucciole, foglie, polline e nebbia, polvere dei passi e della schivata (v0.2). Pioggia e neve arrivano con il meteo.
 5. **Meteo**: pioggia e temporali che cambiano l'atmosfera e il comportamento dei nemici.
 6. **Animazioni in più**: colpo di spada con il braccio, schivata con capriola, scalata sulla corda, nuoto.
 7. **Ritratti grandi** per i dialoghi, con espressioni.
@@ -76,7 +76,7 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 10. Supporto **iPad** e schermi a 120 Hz.
 
 ### Movimento e controlli
-1. **Vibrazione** (feedback aptico) su colpi, parate e raccolta.
+1. ✅ **Vibrazione** su colpi, danni, parate, raccolta, scrigni e boss, disattivabile (v0.2).
 2. Supporto **controller** (PlayStation, Xbox, MFi).
 3. **Corsa** tenendo il joystick al massimo, con consumo di stamina.
 4. **Mira assistita** per l'arco e aggancio del bersaglio più vicino.
@@ -91,11 +91,11 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 5. **Bestiario** nel diario: si completa sconfiggendo i nemici.
 
 ### La mappa (il cuore del gioco)
-1. **Segnaposti** personali sulla mappa.
-2. **Viaggio rapido** tra i falò già visitati.
+1. ✅ **Segnaposti** personali sulla mappa, fino a 8 (v0.2).
+2. ✅ **Viaggio rapido** tra i falò scoperti, dalla mappa (v0.2).
 3. **Minigioco del rilievo**: triangolazione con il goniometro per una mappa più precisa (più monete).
 4. **Vendita delle mappe** alla Gilda dei Cartografi, che dà missioni e gradi.
-5. **Bussola** nell'HUD e indicatore dell'obiettivo.
+5. ✅ **Bussola** nell'HUD che punta all'obiettivo principale, con distanza (v0.2).
 6. Mappa con **zoom** e scorrimento con le dita.
 
 ### Storia e personaggi
@@ -140,8 +140,8 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 | Passo | Cosa fare | Perché adesso |
 |---|---|---|
 | 1 | Prova la versione 0.1 sull'iPhone e annota bug e sensazioni | Prima di aggiungere, sistemare |
-| 2 | Vibrazione, acqua animata, luci notturne, particelle | Migliorano subito la sensazione di gioco |
-| 3 | Viaggio rapido, segnaposti, bussola | Rendono l'open world comodo |
+| 2 ✅ | Vibrazione, acqua animata, luci notturne, particelle | Fatto nella v0.2 |
+| 3 ✅ | Viaggio rapido, segnaposti, bussola (manca lo zoom della mappa) | Fatto nella v0.2 |
 | 4 | Regioni in file di dati + editor | Rende veloce creare le regioni successive |
 | 5 | Regione II · Montagne di Cenere | Nuovo contenuto |
 | 6 | Attacco caricato, nuove armi, stati | Combattimento più profondo |
