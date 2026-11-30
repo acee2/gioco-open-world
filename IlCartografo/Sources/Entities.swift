@@ -78,12 +78,21 @@ final class Enemy {
     var anim = 0.0
     var flash = 0.0
     var phase: Double
+    let elite: Bool
+    let miniId: String?
+    let miniName: String?
+    let drop: String?
 
-    init(kind: EnemyKind, pos: CGPoint, diff: Difficulty) {
+    init(kind: EnemyKind, pos: CGPoint, diff: Difficulty, elite: Bool = false, mini: SpawnDef? = nil) {
         self.kind = kind
         self.pos = pos
+        self.elite = elite
+        miniId = mini?.id
+        miniName = mini.map { L.t($0.it ?? "", $0.en ?? $0.it ?? "") }
+        drop = mini?.drop
         home = pos
-        maxHP = max(1, Int((kind.baseHP * diff.enemyHP).rounded()))
+        let mul = (elite ? 2.0 : 1.0) * (mini?.hp ?? 1)
+        maxHP = max(1, Int((kind.baseHP * diff.enemyHP * mul).rounded()))
         hp = maxHP
         sprite = SKSpriteNode(texture: Art.enemy[kind.rawValue]![0])
         sprite.anchorPoint = CGPoint(x: 0.5, y: 0)
@@ -97,6 +106,7 @@ final class Enemy {
             sprite.blendMode = .add
             shadow.isHidden = true
         }
+        if mini != nil { node.setScale(1.5) } else if elite { node.setScale(1.25) }
     }
 
     func refresh(dt: Double) {
@@ -109,8 +119,18 @@ final class Enemy {
         }
         if kind.flies { sprite.position.y = 4 + CGFloat(sin(anim * 4 + phase)) * 2 }
         flash = max(0, flash - dt)
-        sprite.colorBlendFactor = flash > 0 ? 0.8 : (state == 2 ? 0.45 : 0)
-        sprite.color = flash > 0 ? .white : .red
+        if flash > 0 {
+            sprite.color = .white
+            sprite.colorBlendFactor = 0.8
+        } else if state == 2 {
+            sprite.color = .red
+            sprite.colorBlendFactor = 0.45
+        } else if elite || miniId != nil {
+            sprite.color = SKColor(red: 1, green: 0.8, blue: 0.3, alpha: 1)
+            sprite.colorBlendFactor = miniId != nil ? 0.25 : 0.3
+        } else {
+            sprite.colorBlendFactor = 0
+        }
         node.position = pos
         node.zPosition = depthZ(pos.y)
     }

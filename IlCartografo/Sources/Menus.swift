@@ -16,12 +16,13 @@ extension GameScene {
     // MARK: - Pausa
 
     func openPause() {
-        let p = panel(L.t("Pausa", "Paused"), w: 420, h: 330)
+        let p = panel(L.t("Pausa", "Paused"), w: 420, h: 370)
         let items: [(String, () -> Void)] = [
             (L.t("Riprendi", "Resume"), { [weak self, weak p] in if let p = p { self?.dismiss(p) } }),
             (L.t("Mappa", "Map"), { [weak self] in self?.openMap() }),
             (L.t("Inventario", "Inventory"), { [weak self] in self?.openInventory() }),
             (L.t("Diario", "Journal"), { [weak self] in self?.openJournal() }),
+            (L.t("Bestiario", "Bestiary"), { [weak self] in self?.openBestiary() }),
             (L.t("Impostazioni", "Settings"), { [weak self] in self?.openSettings() }),
         ]
         var y = p.top - 10
@@ -260,10 +261,27 @@ extension GameScene {
         }
         let swords = [L.t("Bastone", "Stick"), L.t("Spada di ferro", "Iron sword"), L.t("Lama Temprata", "Tempered Blade"), L.t("Lama di Brace", "Ember Blade")]
         let lvl = max(0, min(3, save.swordLevel))
-        row(0, 0, icon: Art.icons["sword\(lvl)"], text: swords[lvl], sub: L.t("Danno \(lvl + 1)", "Damage \(lvl + 1)"), owned: true)
-        row(0, 1, icon: Art.icons["bow"], text: itemName("item_bow"), sub: L.t("Frecce: \(save.arrows)", "Arrows: \(save.arrows)"), owned: save.has("item_bow"))
-        row(0, 2, icon: Art.icons["shield"], text: itemName("item_shield"), sub: L.t("Tieni premuto per parare", "Hold to block"), owned: save.has("item_shield"))
-        row(0, 3, icon: Art.icons["scrap"], text: L.t("Ferro antico", "Ancient iron"), sub: "\(save.scraps)/3", owned: save.scraps > 0 || save.has("q_bruno_done"))
+        // armi da mischia: tocca per equipaggiare
+        for (i, w) in Weapon.allCases.enumerated() {
+            let owned = w.flag.map { save.has($0) } ?? true
+            let label = owned ? (w == .sword ? swords[lvl] : w.name) : "???"
+            let b = ButtonNode(label, size: CGSize(width: colW - 8, height: 34), fontSize: 11, selected: owned && weapon == w,
+                               icon: Art.icons[w == .sword ? "sword\(lvl)" : w.icon]) { [weak self, weak p] in
+                guard let self = self, let p = p else { return }
+                self.save.weapon = w.rawValue
+                self.dismiss(p)
+                self.openInventory()
+            }
+            b.enabled = owned
+            b.position = CGPoint(x: p.left + (colW - 8) / 2, y: p.top - 30 - CGFloat(i) * 38)
+            p.addButton(b, to: p.content)
+        }
+        let wd = makeLabel(weapon.desc + " · " + L.t("danno", "damage") + " \(baseMeleeDamage())", size: 10, color: UIStyle.dim, font: UIStyle.fontRegular, align: .left)
+        wd.position = CGPoint(x: p.left, y: p.top - 30 - 4 * 38 + 10)
+        p.content.addChild(wd)
+        row(0, 4, icon: Art.icons["bow"], text: itemName("item_bow"), sub: L.t("Frecce: \(save.arrows)", "Arrows: \(save.arrows)"), owned: save.has("item_bow"))
+        row(0, 5, icon: Art.icons["shield"], text: itemName("item_shield"), sub: L.t("Tieni premuto per parare", "Hold to block"), owned: save.has("item_shield"))
+        row(2, 5, icon: Art.icons["scrap"], text: L.t("Ferro antico", "Ancient iron"), sub: "\(save.scraps)/3", owned: save.scraps > 0 || save.has("q_bruno_done"))
 
         let tools: [(String, String, String)] = [
             ("lantern", "item_lantern", L.t("Illumina buio e cripte", "Lights darkness and crypts")),
@@ -349,6 +367,39 @@ extension GameScene {
         let st = makeLabel(stats, size: 12, color: UIStyle.dim, align: .left)
         st.position = CGPoint(x: p.left, y: p.bottom + 4)
         p.content.addChild(st)
+        present(p)
+    }
+
+    // MARK: - Bestiario
+
+    func openBestiary() {
+        let p = panel(L.t("Bestiario", "Bestiary"), w: 760, h: 370)
+        let kills = save.kills ?? [:]
+        let cols = 2
+        let colW = (p.panelSize.width - 44) / CGFloat(cols)
+        for (i, k) in EnemyKind.all.enumerated() {
+            let n = kills[k.rawValue] ?? 0
+            let x = p.left + CGFloat(i % cols) * colW
+            let y = p.top - 14 - CGFloat(i / cols) * 54
+            if let tex = Art.enemy[k.rawValue]?.first {
+                let s = pixelSprite(tex, scale: 2)
+                s.position = CGPoint(x: x + 16, y: y - 4)
+                s.alpha = n > 0 ? 1 : 0.15
+                if n == 0 { s.color = .black; s.colorBlendFactor = 1 }
+                p.content.addChild(s)
+            }
+            let title = makeLabel(n > 0 ? k.bestiaryName + "  ×\(n)" : "???", size: 13, color: n > 0 ? UIStyle.text : UIStyle.dim, align: .left)
+            title.position = CGPoint(x: x + 40, y: y + 6)
+            p.content.addChild(title)
+            let info = makeParagraph(n > 0 ? k.bestiaryInfo : L.t("Sconfiggine uno per saperne di più.", "Defeat one to learn more."),
+                                     size: 10, width: colW - 52, color: UIStyle.dim)
+            info.position = CGPoint(x: x + 40, y: y - 4)
+            p.content.addChild(info)
+        }
+        let total = EnemyKind.all.filter { (kills[$0.rawValue] ?? 0) > 0 }.count
+        let l = makeLabel(L.t("Specie scoperte: \(total)/\(EnemyKind.all.count)", "Species found: \(total)/\(EnemyKind.all.count)"), size: 12, color: UIStyle.accent)
+        l.position = CGPoint(x: 0, y: p.bottom + 2)
+        p.content.addChild(l)
         present(p)
     }
 

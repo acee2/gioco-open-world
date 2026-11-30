@@ -517,8 +517,8 @@
    "x": 116,
    "y": 100,
    "loot": [
-    "coins:60",
-    "potion:ward:1"
+    "flag:item_staff",
+    "coins:40"
    ]
   }
  ],
@@ -691,6 +691,16 @@
    "kind": "wolf",
    "x": 60,
    "y": 92
+  },
+  {
+   "kind": "wolf",
+   "x": 26,
+   "y": 66,
+   "id": "mb_alpha_wolf",
+   "it": "Lupo Alfa",
+   "en": "Alpha Wolf",
+   "hp": 4,
+   "drop": "item_spear"
   }
  ],
  "areas": [

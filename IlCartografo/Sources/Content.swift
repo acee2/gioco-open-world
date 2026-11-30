@@ -156,7 +156,113 @@ struct CampDef: Codable { let id: String; let x: Int; let y: Int; let it: String
 struct ViewDef: Codable { let id: String; let x: Int; let y: Int; let it: String; let en: String }
 struct SteleDef: Codable { let id: String; let x: Int; let y: Int; let it: String; let en: String }
 struct SignDef: Codable { let x: Int; let y: Int; let it: String; let en: String }
-struct SpawnDef: Codable { let kind: EnemyKind; let x: Int; let y: Int }
+struct SpawnDef: Codable {
+    let kind: EnemyKind; let x: Int; let y: Int
+    // mini-boss (facoltativi): id unico, nome, moltiplicatore di vita, oggetto in premio
+    let id: String?
+    let it: String?
+    let en: String?
+    let hp: Double?
+    let drop: String?
+}
+
+/// Armi da mischia e magiche.
+enum Weapon: String, CaseIterable {
+    case sword, spear, axe, staff
+
+    var flag: String? {
+        switch self {
+        case .sword: return nil
+        case .spear: return "item_spear"
+        case .axe: return "item_axe"
+        case .staff: return "item_staff"
+        }
+    }
+    var name: String {
+        switch self {
+        case .sword: return L.t("Spada", "Sword")
+        case .spear: return L.t("Lancia del Cacciatore", "Hunter's Spear")
+        case .axe: return L.t("Ascia del Golem", "Golem Axe")
+        case .staff: return L.t("Bastone runico", "Runic Staff")
+        }
+    }
+    var desc: String {
+        switch self {
+        case .sword: return L.t("Equilibrata, combo da 3 colpi", "Balanced, 3-hit combo")
+        case .spear: return L.t("Colpisce lontano, in linea", "Long reach, in a line")
+        case .axe: return L.t("Lenta, +1 danno, spacca le corazze", "Slow, +1 damage, breaks armour")
+        case .staff: return L.t("Dardi magici, usa la stamina", "Magic bolts, uses stamina")
+        }
+    }
+    var icon: String {
+        switch self {
+        case .sword: return "sword1"
+        case .spear: return "spear"
+        case .axe: return "axe"
+        case .staff: return "staff"
+        }
+    }
+    var cooldown: Double {
+        switch self {
+        case .sword: return 0.36
+        case .spear: return 0.44
+        case .axe: return 0.62
+        case .staff: return 0.5
+        }
+    }
+    var reach: CGFloat { self == .spear ? 21 : 13 }
+    var radius: CGFloat {
+        switch self {
+        case .spear: return 13
+        case .axe: return 22
+        default: return 17
+        }
+    }
+}
+
+/// Stati alterati del giocatore.
+enum Status { case poison, burn, frost }
+
+extension EnemyKind {
+    static let all: [EnemyKind] = [.slime, .marshSlime, .wolf, .bat, .skeleton, .wisp, .golem, .salamander, .crow, .miner]
+
+    var bestiaryName: String {
+        switch self {
+        case .slime: return L.t("Melma dei prati", "Meadow slime")
+        case .marshSlime: return L.t("Melma delle paludi", "Marsh slime")
+        case .wolf: return L.t("Lupo d'ombra", "Shadow wolf")
+        case .bat: return L.t("Pipistrello", "Bat")
+        case .skeleton: return L.t("Scheletro arciere", "Skeleton archer")
+        case .wisp: return L.t("Fuoco fatuo", "Wisp")
+        case .golem: return L.t("Golem di cenere", "Ash golem")
+        case .salamander: return L.t("Salamandra", "Salamander")
+        case .crow: return L.t("Corvo della cenere", "Ash crow")
+        case .miner: return L.t("Minatore posseduto", "Possessed miner")
+        }
+    }
+    var bestiaryInfo: String {
+        switch self {
+        case .slime: return L.t("Saltella verso di te. Innocua da sola.", "Hops towards you. Harmless alone.")
+        case .marshSlime: return L.t("Il suo tocco avvelena.", "Its touch poisons.")
+        case .wolf: return L.t("Si prepara e carica: schiva di lato.", "Winds up and charges: dodge sideways.")
+        case .bat: return L.t("Vola a zig-zag nelle grotte.", "Zig-zags through caves.")
+        case .skeleton: return L.t("Tira frecce da lontano: alza lo scudo.", "Shoots from afar: raise your shield.")
+        case .wisp: return L.t("Appare solo di notte e passa i muri.", "Only appears at night and goes through walls.")
+        case .golem: return L.t("Corazzato: usa la forza o l'ascia. Il suo colpo gela.", "Armoured: use strength or the axe. Its slam freezes.")
+        case .salamander: return L.t("Lascia fuoco al suo passaggio. Brucia.", "Leaves fire behind it. Burns.")
+        case .crow: return L.t("Volteggia e picchia. Il becco gela.", "Circles and dives. Its beak freezes.")
+        case .miner: return L.t("Carica con il piccone.", "Charges with a pickaxe.")
+        }
+    }
+    var inflicts: Status? {
+        switch self {
+        case .marshSlime: return .poison
+        case .salamander: return .burn
+        case .crow, .golem: return .frost
+        default: return nil
+        }
+    }
+}
 struct NPCDef: Codable {
     let id: String; let x: Int; let y: Int
     let cloak: String; let shade: String; let skin: String; let hair: String
@@ -334,6 +440,8 @@ struct SaveData: Codable {
     var playTime: Double = 0
     var pins: [Int]? = nil
     var region: String? = nil
+    var weapon: String? = nil
+    var kills: [String: Int]? = nil
     var exploredOther: [String: [UInt8]]? = nil
 
     func has(_ f: String) -> Bool { flags.contains(f) }

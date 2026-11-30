@@ -121,6 +121,7 @@ extension GameScene {
         save.checkpoint = c.id
         save.hp = save.maxHP
         stamina = 100
+        clearStatus()
         respawnEnemies()
         storeSave()
         Sound.shared.play("rest")
@@ -234,6 +235,9 @@ extension GameScene {
         case "item_hook": return L.t("Rampino di Anselmo", "Anselmo's grappling hook")
         case "item_cloak": return L.t("Mantello foderato", "Fur-lined cloak")
         case "item_ember": return L.t("Cuore di Brace", "Ember Heart")
+        case "item_spear": return Weapon.spear.name
+        case "item_axe": return Weapon.axe.name
+        case "item_staff": return Weapon.staff.name + L.t(" (equipaggialo dall'inventario)", " (equip it from the inventory)")
         case "crystal_1", "crystal_2", "crystal_3": return L.t("un Cristallo di brina", "a Frost crystal")
         default: return f
         }

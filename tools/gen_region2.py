@@ -265,7 +265,8 @@ region = {
     "views": [{"id": v[0], "x": v[1], "y": v[2], "it": v[3], "en": v[4]} for v in views],
     "steles": [{"id": s[0], "x": s[1], "y": s[2], "it": s[3], "en": s[4]} for s in steles],
     "chests": chests, "signs": signs,
-    "spawns": [{"kind": k, "x": x, "y": y} for (k, x, y) in spawns],
+    "spawns": [{"kind": k, "x": x, "y": y} for (k, x, y) in spawns] + [
+        {"kind": "golem", "x": 76, "y": 96, "id": "mb_ancient_golem", "it": "Golem Antico", "en": "Ancient Golem", "hp": 2.5, "drop": "item_axe"}],
     "areas": [
         {"tag": "mine", "it": "Miniera Spenta", "en": "Dead Mine", "shape": "rect", "x": 0, "y": 76, "w": 57, "h": 36, "warm": True},
         {"tag": "furnace", "it": "Bocca della Fornace", "en": "Furnace Mouth", "shape": "ellipse", "x": 96, "y": 96, "w": 11, "h": 11, "warm": True},

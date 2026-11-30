@@ -661,6 +661,16 @@
    "kind": "wolf",
    "x": 12,
    "y": 32
+  },
+  {
+   "kind": "golem",
+   "x": 76,
+   "y": 96,
+   "id": "mb_ancient_golem",
+   "it": "Golem Antico",
+   "en": "Ancient Golem",
+   "hp": 2.5,
+   "drop": "item_axe"
   }
  ],
  "areas": [

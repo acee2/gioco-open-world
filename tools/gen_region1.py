@@ -97,7 +97,7 @@ region = {
         {"id": "ruins_scrap2", "x": 75, "y": 79, "loot": ["scrap"]},
         {"id": "ruins_scrap3", "x": 62, "y": 79, "loot": ["scrap", "coins:10"]},
         {"id": "high_hidden", "x": 124, "y": 64, "loot": ["coins:50", "arrows:10"]},
-        {"id": "r1_hook_secret", "x": 116, "y": 100, "loot": ["coins:60", "potion:ward:1"]},
+        {"id": "r1_hook_secret", "x": 116, "y": 100, "loot": ["flag:item_staff", "coins:40"]},
     ],
     "signs": [
         {"x": 28, "y": 25, "it": "Borgo Lanterna. Nord: Bosco Sussurrante. Est: Lago Specchio e Paludi Grigie.",
@@ -111,7 +111,8 @@ region = {
         ("marshSlime", 105, 8), ("marshSlime", 110, 18), ("marshSlime", 118, 12), ("marshSlime", 104, 22), ("marshSlime", 122, 22), ("bat", 114, 8),
         ("bat", 10, 90), ("bat", 25, 95), ("bat", 35, 100), ("bat", 15, 104), ("bat", 40, 92), ("skeleton", 30, 104),
         ("skeleton", 62, 72), ("skeleton", 72, 76), ("skeleton", 66, 80), ("skeleton", 76, 70), ("wolf", 100, 70), ("wolf", 115, 80),
-        ("wolf", 80, 96), ("skeleton", 120, 90), ("wolf", 60, 92)]],
+        ("wolf", 80, 96), ("skeleton", 120, 90), ("wolf", 60, 92)]] + [
+        {"kind": "wolf", "x": 26, "y": 66, "id": "mb_alpha_wolf", "it": "Lupo Alfa", "en": "Alpha Wolf", "hp": 4, "drop": "item_spear"}],
     # aree in ordine di priorità: vince la prima che contiene il tile
     "areas": [
         {"tag": "cave", "it": "Cripta delle Lucciole", "en": "Firefly Crypt", "shape": "rect", "x": 0, "y": 83, "w": 46, "h": 29},

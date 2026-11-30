@@ -287,7 +287,7 @@ extension GameScene {
         wave.zPosition = 5
         worldNode.addChild(wave)
         wave.run(.sequence([.group([.scale(to: 2.2, duration: 0.3), .fadeOut(withDuration: 0.3)]), .removeFromParent()]))
-        if player.pos.distance(to: e.pos) < 30 { hurtPlayer(enemyDamage(2), from: e.pos) }
+        if player.pos.distance(to: e.pos) < 30 * e.node.xScale { hurtPlayer(enemyDamage(2) + (e.elite || e.miniId != nil ? 1 : 0), from: e.pos, effect: .frost) }
     }
 
     func spawnFire(at p: CGPoint, life: Double) {
@@ -312,7 +312,7 @@ extension GameScene {
                 h.node.run(.sequence([.fadeOut(withDuration: 0.3), .removeFromParent()]))
                 hazards.remove(at: i)
             } else if h.pos.distance(to: player.pos) < 9 {
-                hurtPlayer(enemyDamage(1), from: h.pos)
+                hurtPlayer(enemyDamage(1), from: h.pos, effect: .burn)
             }
         }
     }

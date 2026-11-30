@@ -75,6 +75,13 @@ final class GameScene: SKScene, ModalHost {
     var lavaMsgT = 0.0
     var snowEmitter: SKEmitterNode?
 
+    // combattimento
+    var comboCount = 0
+    var lastAttackTime = -10.0
+    var chargeBlocked = false
+    var poisonT = 0.0, burnT = 0.0, frostT = 0.0
+    var poisonTick = 0.0, burnTick = 0.0
+
     init(size: CGSize, save: SaveData, isNew: Bool) {
         self.save = save
         self.isNew = isNew
@@ -119,6 +126,7 @@ final class GameScene: SKScene, ModalHost {
         hud.layout(screen: size, insets: view.safeAreaInsets)
         hud.onButton = { [weak self] b in self?.pressed(b) }
         hud.onTap = { [weak self] p in self?.tapped(p) }
+        hud.onAttackRelease = { [weak self] d in self?.attackReleased(d) }
         cam.position = player.pos
         clampCamera()
         lastTile = WorldMap.tileOf(player.pos)
@@ -263,10 +271,11 @@ final class GameScene: SKScene, ModalHost {
         for e in enemies { e.node.removeFromParent() }
         enemies.removeAll()
         for s in Content.spawns {
+            if let id = s.id, save.has(id) { continue }
             let p = nearestWalkable(XY(x: s.x, y: s.y), flying: s.kind.flies)
             if !nearPlayerToo && p.distance(to: player.pos) < 110 { continue }
             if nearPlayerToo && p.distance(to: player.pos) < 70 { continue }
-            let e = Enemy(kind: s.kind, pos: p, diff: save.diff)
+            let e = Enemy(kind: s.kind, pos: p, diff: save.diff, elite: s.id == nil && rng.double() < 0.12, mini: s.id == nil ? nil : s)
             enemies.append(e)
             worldNode.addChild(e.node)
         }
@@ -412,6 +421,8 @@ final class GameScene: SKScene, ModalHost {
         }
         updateCold(dt)
         updateHazards(dt)
+        updateStatus(dt)
+        updateCharge()
 
         updatePlayer(dt)
         updateEnemies(dt)
@@ -448,6 +459,7 @@ final class GameScene: SKScene, ModalHost {
         if onWater { speed = 74 }
         if speedT > 0 { speed *= 1.45 }
         if shielding { speed *= 0.5 }
+        if frostT > 0 { speed *= 0.6 }
 
         var delta = CGPoint.zero
         if dodgeTime > 0 {
@@ -471,7 +483,7 @@ final class GameScene: SKScene, ModalHost {
         let blocked = moveBox(&player.pos, delta, half: CGSize(width: 5, height: 4), player: true, flying: false)
         if map.get(WorldMap.tileOf(player.pos).x, WorldMap.tileOf(player.pos).y) == .lava && dodgeTime <= 0 {
             if lavaMsgT <= 0 { hud.showMessage(L.t("Scotta! Stai lontano dalla lava.", "Hot! Stay off the lava."), duration: 1.5); lavaMsgT = 3 }
-            hurtPlayer(enemyDamage(1), from: player.pos + player.facing.vec * 8)
+            hurtPlayer(enemyDamage(1), from: player.pos + player.facing.vec * 8, effect: .burn)
         }
         if blocked && mv.length > 0.05 {
             blockedHint(dir: mv)
@@ -484,7 +496,19 @@ final class GameScene: SKScene, ModalHost {
         }
         player.refresh(dt: dt, onWater: onWater, shielding: shielding)
         player.sprite.alpha = (invuln > 0 && Int(invuln * 20) % 2 == 0) ? 0.4 : 1
-        if wardT > 0 { player.sprite.color = UIStyle.rune; player.sprite.colorBlendFactor = 0.35 } else { player.sprite.colorBlendFactor = 0 }
+        if wardT > 0 {
+            player.sprite.color = UIStyle.rune; player.sprite.colorBlendFactor = 0.35
+        } else if hud.attackHoldDuration >= 0.65 && !chargeBlocked {
+            player.sprite.color = .white; player.sprite.colorBlendFactor = 0.25 + 0.2 * CGFloat(sin(save.playTime * 20))
+        } else if poisonT > 0 {
+            player.sprite.color = SKColor(red: 0.5, green: 0.9, blue: 0.3, alpha: 1); player.sprite.colorBlendFactor = 0.35
+        } else if burnT > 0 {
+            player.sprite.color = SKColor(red: 1, green: 0.5, blue: 0.2, alpha: 1); player.sprite.colorBlendFactor = 0.4
+        } else if frostT > 0 {
+            player.sprite.color = SKColor(red: 0.6, green: 0.85, blue: 1, alpha: 1); player.sprite.colorBlendFactor = 0.45
+        } else {
+            player.sprite.colorBlendFactor = 0
+        }
 
         let nt = WorldMap.tileOf(player.pos)
         if nt != lastTile {
@@ -572,7 +596,19 @@ final class GameScene: SKScene, ModalHost {
         guard !dying else { return }
         switch b {
         case .attack:
-            if let o = nearObject { interact(o) } else if carryingSnow { throwSnowball() } else if let h = hookLanding { useHook(to: h) } else { doAttack() }
+            if let o = nearObject {
+                chargeBlocked = true
+                interact(o)
+            } else if carryingSnow {
+                chargeBlocked = true
+                throwSnowball()
+            } else if let h = hookLanding {
+                chargeBlocked = true
+                useHook(to: h)
+            } else {
+                chargeBlocked = false
+                doAttack()
+            }
         case .dodge: doDodge()
         case .bow: shootArrow()
         case .potion: usePotion()
@@ -655,27 +691,7 @@ final class GameScene: SKScene, ModalHost {
         return result
     }
 
-    private func doAttack() {
-        guard attackCD <= 0 else { return }
-        attackCD = 0.36
-        Sound.shared.play("swing", volume: 0.5)
-        let dir = player.facing.vec
-        let center = player.pos + CGPoint(x: 0, y: 4) + dir * 13
-        let s = SKSpriteNode(texture: Art.slash)
-        s.position = player.pos + CGPoint(x: 0, y: 4) + dir * 4
-        s.zRotation = atan2(dir.y, dir.x)
-        s.zPosition = 41
-        s.setScale(0.9)
-        worldNode.addChild(s)
-        s.run(.sequence([.group([.fadeOut(withDuration: 0.18), .scale(to: 1.15, duration: 0.18)]), .removeFromParent()]))
-        let dmg = [1, 2, 3, 4][max(0, min(3, save.swordLevel))] * (strengthT > 0 ? 2 : 1)
-        for e in enemies where !e.dead {
-            if (e.pos + CGPoint(x: 0, y: 4)).distance(to: center) < 17 { damageEnemy(e, dmg, from: player.pos) }
-        }
-        if let b = boss, b.active, !b.dead, (b.pos + CGPoint(x: 0, y: 14)).distance(to: center) < 26 {
-            damageBoss(dmg, from: player.pos)
-        }
-    }
+    private func doAttack() { performAttack() }
 
     private func doDodge() {
         guard dodgeCD <= 0, dodgeTime <= 0 else { return }
@@ -719,14 +735,16 @@ final class GameScene: SKScene, ModalHost {
         guard let k = PotionKind(rawValue: save.selectedPotion), save.potionCount(k) > 0 else { return }
         switch k {
         case .heal:
-            guard save.hp < save.maxHP else { hud.showMessage(L.t("Sei già in piena salute.", "You're already at full health.")); return }
+            guard save.hp < save.maxHP || poisonT > 0 || burnT > 0 else { hud.showMessage(L.t("Sei già in piena salute.", "You're already at full health.")); return }
             save.hp = min(save.maxHP, save.hp + 6)
+            clearStatus(frost: false)
         case .strength: strengthT = 30
         case .speed: speedT = 30
         case .ward: wardT = 8
         case .soup:
             warmth = 100
             soupT = 90
+            clearStatus(poison: false, burn: false)
         }
         save.addPotion(k, -1)
         Sound.shared.play("drink")
@@ -747,7 +765,7 @@ final class GameScene: SKScene, ModalHost {
 
     func enemyDamage(_ base: Double) -> Int { max(1, Int((base * save.diff.enemyDamage).rounded())) }
 
-    func hurtPlayer(_ amount: Int, from src: CGPoint) {
+    func hurtPlayer(_ amount: Int, from src: CGPoint, effect: Status? = nil) {
         guard invuln <= 0, dodgeTime <= 0, !dying else { return }
         if wardT > 0 { return }
         if hud.shieldHeld && save.has("item_shield") {
@@ -768,23 +786,25 @@ final class GameScene: SKScene, ModalHost {
         Sound.shared.play("hurt", volume: 0.6)
         Haptics.heavy()
         popup("-\(amount)", at: player.pos + CGPoint(x: 0, y: 18), color: UIStyle.bad)
+        if let fx = effect { applyStatus(fx) }
         if save.hp <= 0 { playerDied() }
     }
 
-    func damageEnemy(_ e: Enemy, _ dmg: Int, from src: CGPoint) {
+    func damageEnemy(_ e: Enemy, _ dmg: Int, from src: CGPoint, knockback: CGFloat = 190, pierce: Bool = false) {
         var dmg = dmg
-        if e.kind.armored && strengthT <= 0 {
+        if e.kind.armored && strengthT <= 0 && !pierce {
             dmg = max(1, dmg / 2)
             spark(at: e.pos + CGPoint(x: 0, y: 8), color: SKColor(red: 1, green: 0.6, blue: 0.3, alpha: 1))
         }
         e.hp -= dmg
         e.flash = 0.15
-        e.kb = (e.pos - src).normalized * 190
+        e.kb = (e.pos - src).normalized * knockback * (e.miniId != nil ? 0.4 : 1)
         if e.state >= 2 { e.state = 1; e.cooldown = 1 }
         Sound.shared.play("hit", volume: 0.5)
         Haptics.light()
         popup("\(dmg)", at: e.pos + CGPoint(x: 0, y: 18), color: UIStyle.text)
         if e.hp <= 0 { killEnemy(e) }
+        else if e.miniId == nil && e.hp > 0 { e.state = e.state == 0 ? 1 : e.state }
     }
 
     private func killEnemy(_ e: Enemy) {
@@ -792,9 +812,14 @@ final class GameScene: SKScene, ModalHost {
         Sound.shared.play("enemyDie", volume: 0.4)
         puff(at: e.pos + CGPoint(x: 0, y: 6))
         e.node.run(.sequence([.group([.fadeOut(withDuration: 0.25), .scale(to: 0.4, duration: 0.25)]), .removeFromParent()]))
+        var kills = save.kills ?? [:]
+        kills[e.kind.rawValue, default: 0] += 1
+        save.kills = kills
         let r = rng.double()
-        if r < 0.65 { drop(.coin(1 + rng.int(3)), at: e.pos) }
-        if rng.double() < 0.2 && save.hp < save.maxHP { drop(.heart, at: e.pos + CGPoint(x: 6, y: 2)) }
+        let big = e.elite || e.miniId != nil
+        if r < 0.65 || big { drop(.coin((1 + rng.int(3)) * (big ? 3 : 1)), at: e.pos) }
+        if (rng.double() < 0.2 || (big && rng.double() < 0.6)) && save.hp < save.maxHP { drop(.heart, at: e.pos + CGPoint(x: 6, y: 2)) }
+        if let id = e.miniId { miniBossDefeated(e, id: id) }
         if e.kind == .skeleton && save.has("item_bow") && rng.double() < 0.5 { drop(.arrows(3), at: e.pos + CGPoint(x: -6, y: 2)) }
     }
 
@@ -805,6 +830,8 @@ final class GameScene: SKScene, ModalHost {
         pk.node.setScale(0.2)
         pk.node.run(.scale(to: 1, duration: 0.2))
     }
+
+    func triggerDeath() { if !dying { playerDied() } }
 
     private func playerDied() {
         dying = true
@@ -828,6 +855,7 @@ final class GameScene: SKScene, ModalHost {
         playerKB = .zero
         dodgeTime = 0
         strengthT = 0; speedT = 0; wardT = 0
+        clearStatus()
         for p in projectiles { p.node.removeFromParent() }
         projectiles.removeAll()
         if let b = boss, b.active, !b.dead { resetBoss() }
@@ -978,7 +1006,9 @@ final class GameScene: SKScene, ModalHost {
                 }
             }
             if e.kind == .slime || e.kind == .marshSlime || e.kind == .bat { if move.length > 0.1 { e.dir = move.normalized } }
-            if dist < 11 && e.state != 2 { hurtPlayer(enemyDamage(e.kind.damage), from: e.pos) }
+            if dist < 11 * e.node.xScale && e.state != 2 {
+                hurtPlayer(enemyDamage(e.kind.damage) + (e.elite || e.miniId != nil ? 1 : 0), from: e.pos, effect: e.kind.inflicts)
+            }
             e.refresh(dt: dt)
         }
         enemies.removeAll { $0.dead && $0.node.parent == nil }
@@ -1305,6 +1335,8 @@ final class GameScene: SKScene, ModalHost {
         if speedT > 0 { buffs.append(L.t("Rapidità", "Swiftness") + " \(Int(speedT))s") }
         if wardT > 0 { buffs.append(L.t("Egida", "Aegis") + " \(Int(wardT))s") }
         if soupT > 0 { buffs.append(L.t("Zuppa", "Soup") + " \(Int(soupT))s") }
+        buffs += statusText
+        updateMiniBar()
         var action = nearObject?.actionName
         if action == nil && carryingSnow { action = L.t("Lancia", "Throw") }
         if action == nil && hookLanding != nil { action = L.t("Rampino", "Hook") }

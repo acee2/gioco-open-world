@@ -27,6 +27,11 @@ final class HUD: SKNode {
     private(set) var moveVector = CGPoint.zero
 
     private var shieldTouch: UITouch?
+    private var attackTouch: UITouch?
+    private var attackStart: TimeInterval = 0
+    var onAttackRelease: ((Double) -> Void)?
+    /// Da quanti secondi il tasto Attacca è tenuto premuto (0 se non lo è).
+    var attackHoldDuration: Double { attackTouch == nil ? 0 : ProcessInfo.processInfo.systemUptime - attackStart }
     var shieldHeld: Bool { shieldTouch != nil }
     private var tapTouches: [UITouch: (CGPoint, TimeInterval)] = [:]
 
@@ -290,6 +295,29 @@ final class HUD: SKNode {
         }
     }
 
+    private var chargeRing: SKShapeNode?
+
+    /// Anello di carica attorno al tasto Attacca (0…1, pieno = pronto).
+    func setCharge(_ f: CGFloat) {
+        guard let a = btns.first(where: { $0.id == .attack }) else { return }
+        if f <= 0.01 {
+            chargeRing?.removeFromParent()
+            chargeRing = nil
+            return
+        }
+        if chargeRing == nil {
+            let r = SKShapeNode()
+            r.lineWidth = 4
+            r.lineCap = .round
+            a.node.addChild(r)
+            chargeRing = r
+        }
+        let p = CGMutablePath()
+        p.addArc(center: .zero, radius: a.radius + 5, startAngle: .pi / 2, endAngle: .pi / 2 - .pi * 2 * min(1, f), clockwise: true)
+        chargeRing?.path = p
+        chargeRing?.strokeColor = f >= 1 ? UIStyle.rune : UIStyle.accent
+    }
+
     func setWarmth(_ w: CGFloat?, carryingSnow: Bool) {
         if let w = w {
             warmBG.isHidden = false
@@ -323,6 +351,7 @@ final class HUD: SKNode {
     func releaseAll() {
         joyTouch = nil
         shieldTouch = nil
+        attackTouch = nil
         tapTouches.removeAll()
         moveVector = .zero
         joyBase.isHidden = true
@@ -344,7 +373,12 @@ final class HUD: SKNode {
             let p = t.location(in: self)
             if let b = button(at: p) {
                 b.node.run(.sequence([.scale(to: 0.88, duration: 0.05), .scale(to: 1, duration: 0.08)]))
-                if b.id == .shield { shieldTouch = t } else { onButton?(b.id) }
+                if b.id == .shield {
+                    shieldTouch = t
+                } else {
+                    if b.id == .attack { attackTouch = t; attackStart = t.timestamp }
+                    onButton?(b.id)
+                }
                 continue
             }
             if p.x < 0 && joyTouch == nil {
@@ -388,6 +422,10 @@ final class HUD: SKNode {
                 joyHint.isHidden = false
             }
             if t == shieldTouch { shieldTouch = nil }
+            if t == attackTouch {
+                attackTouch = nil
+                onAttackRelease?(t.timestamp - attackStart)
+            }
             if let start = tapTouches[t] {
                 if start.0.distance(to: p) < 14 && t.timestamp - start.1 < 0.4 { onTap?(p) }
                 tapTouches[t] = nil
