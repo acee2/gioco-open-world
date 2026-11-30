@@ -1,0 +1,14 @@
+"""Crea tools/editor/index.html (editor di mappe) con una regione già caricata.
+
+Uso:  python3 tools/build_editor.py [IlCartografo/Resources/Regions/region1.json]
+Poi apri tools/editor/index.html in un browser.
+"""
+import json, os, sys
+here = os.path.dirname(__file__)
+src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "IlCartografo", "Resources", "Regions", "region1.json")
+r = json.load(open(src, encoding="utf-8"))
+data = json.dumps(r, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+t = open(os.path.join(here, "editor", "template.html"), encoding="utf-8").read()
+out = os.path.join(here, "editor", "index.html")
+open(out, "w", encoding="utf-8").write(t.replace("__REGION__", data))
+print("scritto", os.path.normpath(out))

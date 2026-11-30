@@ -121,10 +121,10 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 4. "Voce" a bip per ogni personaggio durante i dialoghi.
 
 ### Parte tecnica
-1. Regioni descritte con **file di dati** (JSON) invece che nel codice, così è più veloce aggiungerne.
-2. Un piccolo **editor di livelli** per disegnare le mappe a mano.
+1. ✅ Regioni descritte con **file di dati** (JSON) invece che nel codice (v0.3).
+2. ✅ **Editor di mappe** nel browser: terreno, oggetti, nemici, aree, verifica, esportazione (v0.3).
 3. **Atlas delle texture** e ottimizzazioni per gli iPhone più vecchi.
-4. **Test automatici** che controllano che ogni luogo sia raggiungibile.
+4. ✅ **Test automatici** in CI: luoghi raggiungibili e blocchi di progressione (v0.3).
 5. Pipeline **TestFlight / App Store** con firma automatica (serve l'account sviluppatore Apple).
 
 ### Pubblicazione sull'App Store
@@ -142,7 +142,7 @@ Valle nebbiosa. Attrezzi: lanterna, corda, barca, sigillo. Boss: **il Guardiano 
 | 1 | Prova la versione 0.1 sull'iPhone e annota bug e sensazioni | Prima di aggiungere, sistemare |
 | 2 ✅ | Vibrazione, acqua animata, luci notturne, particelle | Fatto nella v0.2 |
 | 3 ✅ | Viaggio rapido, segnaposti, bussola (manca lo zoom della mappa) | Fatto nella v0.2 |
-| 4 | Regioni in file di dati + editor | Rende veloce creare le regioni successive |
+| 4 ✅ | Regioni in file di dati + editor + test della mappa | Fatto nella v0.3 |
 | 5 | Regione II · Montagne di Cenere | Nuovo contenuto |
 | 6 | Attacco caricato, nuove armi, stati | Combattimento più profondo |
 | 7 | Regione III · Costa dei Naufragi | |

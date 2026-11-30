@@ -42,6 +42,25 @@ Tutta la grafica, la musica e il mondo sono generati nel codice: nessun file di 
 | Pozione | Usa la pozione scelta nell'inventario |
 | Mappa / ☰ | Mappa, inventario, diario, impostazioni |
 
+## Creare e modificare le regioni
+
+Dalla versione 0.3 le regioni non sono più scritte nel codice: ognuna è un file di dati in `IlCartografo/Resources/Regions/` (per ora `region1.json`). Il file contiene:
+
+- la mappa, una riga di caratteri per ogni fila di tile (la legenda è nel file);
+- falò, rilievi, pietre, scrigni con il bottino, personaggi, cartelli e nemici;
+- i punti usati dalla storia (cancello, nebbia, cripta…) e le **aree** con nome, che decidono titoli, musica, nebbia e particelle.
+
+**Editor di mappe:** apri `tools/editor/index.html` in un browser (si rigenera con `python3 tools/build_editor.py`). Puoi:
+- dipingere il terreno con pennello o rettangolo;
+- piazzare, spostare e modificare oggetti e nemici;
+- vedere le aree e le zone raggiungibili con o senza barca, corda, lanterna e sigillo;
+- creare una regione nuova;
+- esportare il JSON da salvare nella cartella delle regioni (o da incollare a Claude).
+
+**Controllo automatico:** `python3 tools/check_region.py IlCartografo/Resources/Regions/*.json` verifica che ogni luogo sia raggiungibile e che i blocchi di progressione funzionino (es. l'isola solo con la barca). La GitHub Action lo esegue prima di ogni build e si ferma se la mappa è rotta.
+
+`tools/gen_region1.py` rigenera Brumafonda dall'algoritmo originale.
+
 ## Come ottenere l'IPA
 
 Ogni push su `main` avvia la GitHub Action **Build IPA**, che:
@@ -63,8 +82,9 @@ IlCartografo/Sources/
   Core.swift                 lingua, impostazioni, difficoltà, rumore, geometria
   PixelCanvas.swift          tela di pixel → texture nitide
   Art.swift                  palette, tile e sprite in pixel art generati nel codice
-  WorldMap.swift             tile e generazione del mondo (deterministica)
-  Content.swift              luoghi, NPC, scrigni, nemici, salvataggio
+  WorldMap.swift             tile e caricamento della mappa dalla regione
+  Content.swift              formato delle regioni, aree, salvataggio
+  Atmosphere.swift           luci notturne, particelle, nebbia
   Entities.swift             giocatore, nemici, boss, proiettili, oggetti
   GameScene.swift            ciclo di gioco, movimento, combattimento, boss, atmosfera
   Story.swift                dialoghi, missioni, interazioni
@@ -74,6 +94,10 @@ IlCartografo/Sources/
   TitleScene.swift           schermata del titolo
   Sound.swift                effetti e musica sintetizzati
 tools/make_icon.py           genera l'icona dell'app
+tools/gen_region1.py         esporta Brumafonda in JSON
+tools/check_region.py        controllo automatico delle mappe
+tools/build_editor.py        crea l'editor di mappe (tools/editor/index.html)
+IlCartografo/Resources/Regions/  file delle regioni
 ```
 
 La roadmap con le prossime regioni e le migliorie è in [ROADMAP.md](ROADMAP.md).
