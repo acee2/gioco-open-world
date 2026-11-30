@@ -1024,10 +1024,8 @@ final class GameScene: SKScene, ModalHost {
     }
 
     func setGate(open: Bool) {
-        let g = Content.gate
-        map.set(g.x, g.y, open ? .stoneFloor : .bossGate)
-        map.set(g.x, g.y + 1, open ? .stoneFloor : .bossGate)
-        refreshTiles([g, XY(x: g.x, y: g.y + 1)])
+        for g in Content.gateTiles { map.set(g.x, g.y, open ? .stoneFloor : .bossGate) }
+        refreshTiles(Content.gateTiles)
         Sound.shared.play("gate", volume: 0.5)
     }
 
@@ -1098,9 +1096,8 @@ final class GameScene: SKScene, ModalHost {
         save.maxHP += 2
         save.hp = save.maxHP
         setGate(open: true)
-        let bc = Content.bossCenter
-        for y in 106..<108 { map.set(bc.x, y, .stoneFloor) }
-        refreshTiles([XY(x: bc.x, y: 106), XY(x: bc.x, y: 107)])
+        for m in Content.mistTiles { map.set(m.x, m.y, .stoneFloor) }
+        refreshTiles(Content.mistTiles)
         storeSave()
         run(.sequence([.wait(forDuration: 1.8), .run { [weak self] in self?.bossEpilogue() }]))
     }

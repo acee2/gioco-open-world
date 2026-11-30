@@ -367,7 +367,7 @@ enum Art {
         case .roof:
             ctx = map.get(x, y + 1) != .roof ? 1 : 0
         case .deadTree, .rock:
-            ctx = Content.isCave(x, y) ? 0 : (x >= 96 && y < 28 ? 2 : 0)
+            ctx = Content.areaTag(x, y) == "marsh" ? 2 : 0
         default:
             ctx = 0
         }
@@ -464,13 +464,13 @@ enum Art {
         player["side"] = order.map { charFrame(body: bodySide, mirrorBody: false, legs: legsSide[$0], pal: pal).texture() }
 
         for n in Content.npcs {
-            var p = charPalette(cloak: RGBA(n.cloak), shade: RGBA(n.shade), skin: RGBA(n.skin), hair: RGBA(n.hair))
+            var p = charPalette(cloak: RGBA(hex: n.cloak), shade: RGBA(hex: n.shade), skin: RGBA(hex: n.skin), hair: RGBA(hex: n.hair))
             if n.id == "mirta" || n.id == "gualtiero" || n.id == "tobia" {
                 // capelli bianchi sotto il cappuccio
-                p["C"] = RGBA(n.hair)
+                p["C"] = RGBA(hex: n.hair)
             }
             let f = charFrame(body: bodyDown, mirrorBody: true, legs: legsFront[0], pal: p)
-            if n.id == "gualtiero" { f.rect(6, 7, 4, 3, RGBA(n.hair)); f.set(7, 10, RGBA(n.hair)); f.set(8, 10, RGBA(n.hair)) }
+            if n.id == "gualtiero" { f.rect(6, 7, 4, 3, RGBA(hex: n.hair)); f.set(7, 10, RGBA(hex: n.hair)); f.set(8, 10, RGBA(hex: n.hair)) }
             if n.id == "bruno" { f.rect(5, 8, 6, 4, RGBA(0x3a2a22)) }
             if n.id == "lia" { f.set(4, 9, P.gold); f.set(11, 9, P.gold) }
             npc[n.id] = f.texture()

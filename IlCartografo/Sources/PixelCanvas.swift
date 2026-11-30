@@ -15,6 +15,11 @@ struct RGBA: Equatable {
         self.a = a
     }
 
+    init(hex: String) {
+        let clean = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        self.init(UInt32(clean, radix: 16) ?? 0)
+    }
+
     static let clear = RGBA(r: 0, g: 0, b: 0, a: 0)
 
     private static func c8(_ v: Double) -> UInt8 { UInt8(max(0, min(255, v.rounded()))) }

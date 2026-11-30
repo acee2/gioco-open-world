@@ -83,17 +83,17 @@ extension GameScene {
         moteEmitter = motes
     }
 
-    private func regionIs(_ it: String, _ en: String) -> Bool { currentRegion == L.t(it, en) }
 
     func updateAtmosphere(_ dt: Double) {
         atmoTime += dt
         let inCave = Content.isCave(lastTile.x, lastTile.y)
         let night = CGFloat(nightFactor)
-        let forest = regionIs("Bosco Sussurrante", "Whispering Wood")
-        let marsh = regionIs("Paludi Grigie", "Grey Marshes")
-        let pass = regionIs("Passo della Nebbia", "Mist Pass")
-        let high = regionIs("Altopiano di Sel", "Sel Highlands") || regionIs("Rovine di Sel", "Ruins of Sel")
-        let lake = regionIs("Lago Specchio", "Mirror Lake")
+        let tag = Content.areaTag(lastTile.x, lastTile.y)
+        let forest = tag == "forest"
+        let marsh = tag == "marsh"
+        let pass = tag == "pass"
+        let high = tag == "high" || tag == "ruins"
+        let lake = tag == "lake"
         let vw = size.width * camScale, vh = size.height * camScale
 
         // nebbia

@@ -52,22 +52,26 @@ extension GameScene {
     /// Dove si trova il prossimo obiettivo principale (per la bussola).
     func objectiveTarget() -> XY? {
         let pt = lastTile
-        let aboveCliff = pt.x >= 46 && pt.y >= WorldMap.cliffY(pt.x) && !Content.isCave(pt.x, pt.y)
-        let inCave = Content.isCave(pt.x, pt.y)
-        if !save.has("talk_mirta") { return XY(x: 22, y: 19) }
-        if !save.has("survey_hill") { return XY(x: 44, y: 22) }
-        if !save.has("met_hermit") { return XY(x: 12, y: 61) }
-        if !save.has("item_rope") { return save.has("survey_forest") ? XY(x: 12, y: 61) : XY(x: 36, y: 70) }
+        let tag = Content.areaTag(pt.x, pt.y)
+        let aboveCliff = tag == "high" || tag == "ruins" || tag == "pass"
+        let inCave = tag == "cave"
+        func npc(_ id: String) -> XY? { Content.npcs.first { $0.id == id }.map { XY(x: $0.x, y: $0.y) } }
+        func view(_ id: String) -> XY? { Content.views.first { $0.id == id }.map { XY(x: $0.x, y: $0.y) } }
+        func chest(_ id: String) -> XY? { Content.chests.first { $0.id == id }.map { XY(x: $0.x, y: $0.y) } }
+        if !save.has("talk_mirta") { return npc("mirta") }
+        if !save.has("survey_hill") { return view("survey_hill") }
+        if !save.has("met_hermit") { return npc("gualtiero") }
+        if !save.has("item_rope") { return save.has("survey_forest") ? npc("gualtiero") : view("survey_forest") }
         if !save.has("item_seal") {
-            if !save.has("item_lantern") { return XY(x: 37, y: 19) }
-            return inCave ? XY(x: 38, y: 104) : XY(x: 20, y: 82)
+            if !save.has("item_lantern") { return npc("lia") }
+            return inCave ? chest("cave_seal") : Content.point("caveEntrance")
         }
         if aboveCliff {
             if !save.has("boss_defeated") { return save.has("gate_open") ? Content.bossCenter : XY(x: Content.gate.x, y: Content.gate.y - 1) }
             return Content.exitTile
         }
-        if inCave { return XY(x: 20, y: 84) }
-        if !save.has("boss_defeated") { return XY(x: Content.ropeX, y: WorldMap.cliffY(Content.ropeX) - 1) }
+        if inCave { return Content.point("caveInside") }
+        if !save.has("boss_defeated") { return Content.point("ropeBase") }
         return nil
     }
 
@@ -174,7 +178,7 @@ extension GameScene {
         Sound.shared.play("chest")
         Haptics.success()
         var lines: [String] = []
-        for l in c.loot {
+        for l in c.rewards {
             switch l {
             case .coins(let n):
                 save.coins += n
